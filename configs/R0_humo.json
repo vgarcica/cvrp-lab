@@ -1,0 +1,9 @@
+{
+  "_comentario": "Prueba de humo (minutos): todos los métodos en 2 instancias pequeñas, 2 semillas, 10 s. Comprueba la instalación de los rivales y la cadena trabajo -> JSON -> CSV. No es un resultado.",
+  "instancias": ["X-n101-k25", "X-n106-k14"],
+  "metodos": ["RACER+EP-ILS-RVNDi", "HGS-CVRP", "FILO", "FILO2", "AILS-II", "PyVRP-ILS", "PyVRP-HGS"],
+  "semillas": 2,
+  "tiempo": {"tiempo_s": 10},
+  "paralelo": 2,
+  "hilos": 1
+}

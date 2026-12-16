@@ -1,0 +1,18 @@
+{
+  "_estado": "BORRADOR: presupuesto por fijar. Memoria: la matriz densa del método propio en Flanders2 ocupa ~3,6 GB (float32) por proceso; AILS-II usa -Xmx8g. Limitar 'paralelo' a lo que quepa (T4 quitará la matriz densa).",
+  "conjunto": "XXL",
+  "metodos": [
+    "RACERg50+EP-ILS-RVNDi",
+    "FILO",
+    "FILO2",
+    "AILS-II",
+    "HGS-CVRP"
+  ],
+  "semillas": 3,
+  "tiempo": {
+    "s_100": 10,
+    "min_s": 600
+  },
+  "hilos": 1,
+  "paralelo": 3
+}

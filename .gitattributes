@@ -1,0 +1,9 @@
+# Los scripts que se ejecutan en Linux/WSL2 deben conservar finales de línea LF aunque se trabaje en Windows
+*.sh    text eol=lf
+*.java  text eol=lf
+*.py    text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
+# Instancias: bytes tal cual (CVRPLIB trae CRLF en unas y LF en otras; los hashes de bks.csv deben coincidir)
+*.vrp   -text
+*.sol   -text

@@ -1,0 +1,94 @@
+# -*- coding: utf-8 -*-
+"""Rivales externos y planificador de campañas. Las pruebas que ejecutan un rival se saltan si no está
+compilado (bash scripts/rivales/compilar_rivales.sh)."""
+import json
+import os
+
+import numpy as np
+import pytest
+
+import cvrplab as C
+from cvrplab import campana, rivales
+from cvrplab.resolver import RIVALES, analizar_metodo, es_determinista, necesita_tiempo
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+DATOS = os.path.join(AQUI, "..", "instances")
+EXTERNOS = ["HGS-CVRP", "FILO", "FILO2", "AILS-II"]
+
+
+@pytest.fixture(scope="module")
+def inst():
+    C.configurar(data_dir=DATOS)
+    return C.get_instance("X-n101-k25")
+
+
+def test_registrados():
+    for m in EXTERNOS:
+        a = analizar_metodo(m)
+        assert a["rival"] and RIVALES[m] == "externo"
+        assert necesita_tiempo(m) and not es_determinista(m)
+
+
+def test_ordenes(tmp_path):
+    vrp = os.path.join(DATOS, "X-n101-k25.vrp")
+    o, _ = rivales._comando("AILS-II", vrp, 12.5, 3, str(tmp_path))
+    assert "-best" not in o, "con -best AILS-II para al alcanzar la BKS"
+    assert o[o.index("-seed") + 1] == "3" and o[o.index("-limit") + 1] == "12.500"
+    o, _ = rivales._comando("FILO2", vrp, 12.5, 3, str(tmp_path))
+    assert o[o.index("--optimization-seconds") + 1] == "12"
+    o, _ = rivales._comando("FILO", vrp, 0.2, 3, str(tmp_path))
+    assert o[o.index("--time") + 1] == "1"
+    o, _ = rivales._comando("HGS-CVRP", vrp, 7, 4, str(tmp_path))
+    assert o[o.index("-t") + 1] == "7.000" and o[o.index("-seed") + 1] == "4" and o[o.index("-round") + 1] == "1"
+
+
+@pytest.mark.parametrize("nombre", EXTERNOS)
+def test_rival_ejecuta_y_valida(nombre, inst):
+    if not rivales.disponible(nombre):
+        pytest.skip(f"{nombre} no compilado")
+    r = C.resolver(nombre, inst, rep=0, tiempo=2)
+    c, s = r["min_coste"]
+    ok, err = C.check_solution(s, inst["demand"], inst["capacity"])
+    assert ok, err
+    assert np.isclose(c, C.routes_cost(s, inst["D"]))
+    assert 100 * (c / inst["bks"] - 1) < 5.0
+    assert r["traza"] and all(np.diff([x["coste"] for x in r["traza"]]) < 0)
+    assert r["tiempo"] < 2 + 5                     # AILS-II: arranque de la JVM y segundos enteros
+    assert not r["info"]["avisos"], r["info"]["avisos"]
+
+
+def test_limites():
+    assert campana.limite(500, {"regla": "dimacs"}) == pytest.approx(1200)
+    assert campana.limite(500, {"s_100": 60}) == pytest.approx(300)
+    assert campana.limite(5000, {"s_100": 60, "max_s": 1800}) == pytest.approx(1800)
+    assert campana.limite(100, {"tiempo_s": 10}) == 10
+
+
+def test_trabajos_y_conjuntos(tmp_path):
+    X = campana.instancias_de("X", DATOS)
+    assert len(X) >= 22 and X[0] == "X-n101-k25"
+    cfg = tmp_path / "c.json"
+    cfg.write_text(json.dumps(dict(instancias=["X-n101-k25", "X-n106-k14"], semillas=2,
+                                   metodos=["RACER", "RACER+EP-ILS-RVNDi", "HGS-CVRP"],
+                                   tiempo={"tiempo_s": 5}, paralelo=1)), encoding="utf-8")
+    c = campana.leer_config(str(cfg), DATOS)
+    ts = campana.trabajos(c, DATOS)
+    # RACER (determinista) sólo con la primera semilla; los otros dos con las dos
+    assert len(ts) == 2 * 1 + 2 * 2 * 2
+    assert ts[0]["instancia"] == "X-n106-k14"      # de mayor a menor n
+    assert len({campana.id_trabajo(t) for t in ts}) == len(ts)
+
+
+def test_agregar(tmp_path):
+    d = tmp_path / "R"
+    (d / "trabajos").mkdir(parents=True)
+    for m, cst in (("A", 101.0), ("B", 102.0)):
+        for s in (0, 1):
+            r = dict(instancia="I1", n=10, metodo=m, semilla=s, limite=5.0, bks=100.0, coste=cst + s,
+                     rutas=3, coste_min_rutas=cst + s, min_rutas=3, coste_en_limite=cst + s, tiempo=5.0,
+                     traza=[(1.0, cst + 5), (4.0, cst + s)])
+            (d / "trabajos" / f"I1__{m}__s{s}.json").write_text(json.dumps(r), encoding="utf-8")
+    df = campana.agregar(str(d))
+    assert len(df) == 4 and os.path.exists(d / "resumen.csv") and os.path.exists(d / "trazas.csv")
+    g = df.groupby("Método")["Gap (mín. coste)"].mean()
+    assert g["A"] == pytest.approx(1.5) and g["B"] == pytest.approx(2.5)

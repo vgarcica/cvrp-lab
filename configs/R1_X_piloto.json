@@ -1,0 +1,39 @@
+{
+  "_comentario": "Piloto y línea base honesta: 20 X (1 de cada 5 ordenadas por n), 7 métodos, 5 semillas, un hilo por ejecución, T = 0,6·n s (un cuarto de DIMACS). Decide qué rivales siguen y la tesis del artículo 2. ~46 h de CPU: con 6 en paralelo, ~8 h (una noche).",
+  "instancias": [
+    "X-n101-k25",
+    "X-n125-k30",
+    "X-n148-k46",
+    "X-n172-k51",
+    "X-n195-k51",
+    "X-n219-k73",
+    "X-n242-k48",
+    "X-n266-k58",
+    "X-n289-k60",
+    "X-n313-k71",
+    "X-n336-k84",
+    "X-n376-k94",
+    "X-n420-k130",
+    "X-n469-k138",
+    "X-n524-k153",
+    "X-n586-k159",
+    "X-n655-k131",
+    "X-n733-k159",
+    "X-n819-k171",
+    "X-n916-k207"
+  ],
+  "metodos": [
+    "RACER+EP-ILS-RVNDi",
+    "HGS-CVRP",
+    "FILO",
+    "FILO2",
+    "AILS-II",
+    "PyVRP-ILS",
+    "PyVRP-HGS"
+  ],
+  "semillas": 5,
+  "tiempo": {
+    "s_100": 60
+  },
+  "hilos": 1
+}

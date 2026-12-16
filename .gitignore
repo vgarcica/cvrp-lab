@@ -1,0 +1,32 @@
+# --- Privado: borradores, cartas, revisiones y material de envío de los artículos (nunca a git)
+docs/envios/
+
+# --- Rivales descargados y compilados (se regeneran con scripts/rivales/compilar_rivales.sh)
+/rivales/
+
+# --- PyVRP en carpeta aparte (PyVRP-HGS 0.12.2) y su trabajador
+/_pyvrp/
+
+# --- Instancias sintéticas (se generan desde el nombre)
+instances/S-*
+
+# --- Resultados: los CSV/JSON de campañas sí se versionan; lo pesado o efímero no
+results/*.log
+results/*_prueba/
+results/R0_humo/
+results/**/trabajos/*.sol
+results/**/salidas/
+
+# --- Python / numba / entorno
+__pycache__/
+*.py[cod]
+*.nbi
+*.nbc
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+*.bak
+.DS_Store
+Thumbs.db

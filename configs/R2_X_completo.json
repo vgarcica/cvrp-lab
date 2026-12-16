@@ -1,0 +1,18 @@
+{
+  "_estado": "BORRADOR: fijar métodos, semillas y T tras R1. Con 7 métodos × 5 semillas son ~240 h de CPU (~40 h con 6 en paralelo).",
+  "conjunto": "X",
+  "metodos": [
+    "RACER+EP-ILS-RVNDi",
+    "HGS-CVRP",
+    "FILO",
+    "FILO2",
+    "AILS-II",
+    "PyVRP-ILS",
+    "PyVRP-HGS"
+  ],
+  "semillas": 5,
+  "tiempo": {
+    "s_100": 60
+  },
+  "hilos": 1
+}

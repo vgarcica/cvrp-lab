@@ -14,7 +14,7 @@ from .config import INF
 from .utils import _as_D, _knn_por_bloques
 from .instances import routes_cost
 from .vnd import _vf_route_cost
-from .vndi import _vi_core, _vi_kill
+from .vndi import _vi_core, _vi_core_ws, _vi_kill
 
 _ORDEN = np.array((0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 6, 7), dtype=np.int64)   # orden de vnd_fast / VNDi
 _SERIE = 1 << 62                                                           # par_min_pairs: VND en serie
@@ -30,7 +30,7 @@ def _ancho(dem, Q):
 class _Cadena:
     """Estado de una cadena: rutas en arrays (con huecos para rutas nuevas) + caché de la VNDi + mejor."""
 
-    def __init__(self, rutas, D, dem_f, Q, W, extra, use_nn, nn_v, k_v):
+    def __init__(self, rutas, D, dem_f, Q, W, extra, use_nn, nn_v, k_v, plazo=np.inf):
         n = D.shape[0]
         rl = [[int(v) for v in r if v != 0] for r in rutas]
         rl = [r for r in rl if r]
@@ -57,7 +57,7 @@ class _Cadena:
         # VND completa inicial (construye la caché; si la solución no era óptimo local, la mejora)
         _vi_core(self.rt, self.ln, self.ld, self.route_of, self.alive, self.st_in, self.st_pr, self.k_i,
                  self.k_v, self.nmov, self.dirty, D, dem_f, float(Q), 0, 1000000, _ORDEN, 3, _SERIE,
-                 self.counts, use_nn, nn_v, k_v)
+                 self.counts, use_nn, nn_v, k_v, float(plazo))
         self.coste = float(sum(_vf_route_cost(self.rt, self.ln, r, D, 0) for r in range(Rt) if self.alive[r]))
         self.mejor_rt, self.mejor_ln, self.mejor_alive = self.rt.copy(), self.ln.copy(), self.alive.copy()
         self.mejor_coste = self.coste
@@ -115,7 +115,7 @@ def _mejor_hueco(rt, ln, ld, alive, r, v, D, dem, Q, blink, mejor, br, bp):
 def _ils_cadena(rt, ln, ld, route_of, alive, st_in, st_pr, k_i, k_v, nmov, dirty, counts,
                 mrt, mln, malive, D, dem, Q, nn_r, nn_rec, k_rec, use_nn, nn_v, k_nn_v,
                 coste, mejor_coste, T0, Tf, t_ini, t_fin, plazo, max_iter, cbar, Lmax, blink, rvnd,
-                semilla, max_rutas, lexico_rutas, orden_vnd):
+                semilla, max_rutas, lexico_rutas, orden_vnd, n_mezcla, vnd_sel, k_rec2):
     """Iteraciones ILS hasta plazo (time.perf_counter) o max_iter. Modifica el estado y la mejor.
     Devuelve (iteraciones, coste actual, mejor coste, aceptadas, mejoras del mejor)."""
     np.random.seed(semilla)
@@ -134,6 +134,13 @@ def _ils_cadena(rt, ln, ld, route_of, alive, st_in, st_pr, k_i, k_v, nmov, dirty
     marca = np.zeros(Rt, np.int64)
     tocada = np.zeros(Rt, np.bool_)
     orden = orden_vnd.copy()                         # operadores de la VND interna (-1 = ninguno)
+    # vectores de trabajo de la VNDi, reservados una vez (antes, ~3 MB en cada llamada con R ~ 600)
+    Bw = min(Rt, 64)
+    PBw = max(2, 2 * Rt * Bw)
+    w_pa = np.empty(PBw, np.int64); w_pb = np.empty(PBw, np.int64); w_of = np.empty(PBw, np.bool_)
+    w_oi = np.empty(PBw, np.int64); w_ov = np.empty(PBw); w_dl = np.empty(Rt, np.int64)
+    w_isd = np.zeros(Rt, np.bool_); w_tmp = np.empty(2 * n + 4, np.int64)
+    g_vnd = INF                                      # mejora media de la VND (VND selectiva)
     it = 0
     acept = 0
     mejoras = 0
@@ -144,12 +151,20 @@ def _ils_cadena(rt, ln, ld, route_of, alive, st_in, st_pr, k_i, k_v, nmov, dirty
     for r in range(Rt):
         if malive[r] and mln[r] > 0:
             nr_mejor += 1
+    paso = 1                                         # iteraciones entre comprobaciones del reloj (1 u 8)
+    t_ult = ahora
+    it_ult = 0
     while it < max_iter:
-        if (it & 7) == 0:
+        if it - it_ult >= paso:
             with numba.objmode(ahora="float64"):
                 ahora = time.perf_counter()
             if ahora >= plazo:
                 break
+            # iteraciones lentas (> 1 ms, rutas largas): mirar el reloj en cada una (T1, 16-12-2026)
+            if it > it_ult:
+                paso = 1 if (ahora - t_ult) / (it - it_ult) > 1e-3 else 8
+            t_ult = ahora
+            it_ult = it
         it += 1
         fr = (ahora - t_ini) / max(1e-9, t_fin - t_ini)
         fr = min(1.0, max(0.0, fr))
@@ -162,6 +177,8 @@ def _ils_cadena(rt, ln, ld, route_of, alive, st_in, st_pr, k_i, k_v, nmov, dirty
         tocada[:] = False
         nuevo = coste
         nr = 0
+        pre = coste
+        umbral = coste
         nr_antes = nal_ini(ln, alive)
         # ---------------- destrucción SISR: cuerdas en rutas vecinas de un cliente semilla
         nal = 0
@@ -220,7 +237,13 @@ def _ils_cadena(rt, ln, ld, route_of, alive, st_in, st_pr, k_i, k_v, nmov, dirty
                     if rr >= 0 and marca[rr] != it:
                         marca[rr] = it
                         mejor, br, bp = _mejor_hueco(rt, ln, ld, alive, rr, v, D, dem, Q, blink, mejor, br, bp)
-            if br < 0:
+            if br < 0 and k_rec2 > k_rec:            # segundo anillo de vecinos en lugar del escaneo completo
+                for q in range(k_rec, k_rec2):
+                    rr = route_of[nn_rec[v, q]]
+                    if rr >= 0 and marca[rr] != it:
+                        marca[rr] = it
+                        mejor, br, bp = _mejor_hueco(rt, ln, ld, alive, rr, v, D, dem, Q, blink, mejor, br, bp)
+            elif br < 0:
                 for rr in range(Rt):
                     mejor, br, bp = _mejor_hueco(rt, ln, ld, alive, rr, v, D, dem, Q, blink, mejor, br, bp)
             if br < 0:                                # ruta nueva (si el objetivo lo permite)
@@ -258,20 +281,45 @@ def _ils_cadena(rt, ln, ld, route_of, alive, st_in, st_pr, k_i, k_v, nmov, dirty
                     elif alive[r]:
                         for o in range(12):
                             dirty[o, r] = True
-            if rvnd:
-                for a in range(11, 0, -1):            # RVND: orden de operadores aleatorio
-                    b = np.random.randint(a + 1)
-                    tmp = orden[a]
-                    orden[a] = orden[b]
-                    orden[b] = tmp
-            _vi_core(rt, ln, ld, route_of, alive, st_in, st_pr, k_i, k_v, nmov, dirty, D, dem, Q, 0,
-                     1000000, orden, 3, _SERIE, counts, use_nn, nn_v, k_nn_v)
-            nuevo, nr = _coste_total(rt, ln, alive, D)
-            umbral = coste - T * math.log(np.random.random() + 1e-300)
-            if lexico_rutas:                           # (nº de rutas, coste) lexicográfico
-                acepta = nr < nr_antes or (nr == nr_antes and nuevo < umbral)
+            saltar = False
+            if vnd_sel >= 0.0 and not lexico_rutas:
+                # VND selectiva: si la solución reconstruida ya está muy por encima del umbral de aceptación
+                # (más de vnd_sel veces la mejora media de la VND), se rechaza sin VND (B6, 16-12-2026)
+                umbral = coste - T * math.log(np.random.random() + 1e-300)
+                pre = coste
+                for r in range(Rt):
+                    if tocada[r]:
+                        if alive[r] and ln[r] > 0:
+                            pre += _vf_route_cost(rt, ln, r, D, 0)
+                        if s_alive[r] and s_ln[r] > 0:
+                            pre -= _vf_route_cost(s_rt, s_ln, r, D, 0)
+                if g_vnd < INF and pre - umbral > vnd_sel * g_vnd:
+                    saltar = True
+            if saltar:
+                acepta = False
             else:
-                acepta = nr <= max_rutas and nuevo < umbral
+                plazo_vnd = INF
+                if paso == 1:                          # iteraciones lentas: la VND también mira el plazo
+                    plazo_vnd = plazo
+                if rvnd:
+                    for a in range(n_mezcla - 1, 0, -1):  # RVND: orden aleatorio de los n_mezcla primeros
+                        b = np.random.randint(a + 1)
+                        tmp = orden[a]
+                        orden[a] = orden[b]
+                        orden[b] = tmp
+                _vi_core_ws(rt, ln, ld, route_of, alive, st_in, st_pr, k_i, k_v, nmov, dirty, D, dem, Q, 0,
+                            1000000, orden, 3, _SERIE, counts, use_nn, nn_v, k_nn_v, plazo_vnd,
+                            w_pa, w_pb, w_of, w_oi, w_ov, w_dl, w_isd, w_tmp)
+                nuevo, nr = _coste_total(rt, ln, alive, D)
+                if vnd_sel >= 0.0 and not lexico_rutas:
+                    gan = max(0.0, pre - nuevo)
+                    g_vnd = gan if g_vnd >= INF else 0.95 * g_vnd + 0.05 * gan
+                else:
+                    umbral = coste - T * math.log(np.random.random() + 1e-300)
+                if lexico_rutas:                       # (nº de rutas, coste) lexicográfico
+                    acepta = nr < nr_antes or (nr == nr_antes and nuevo < umbral)
+                else:
+                    acepta = nr <= max_rutas and nuevo < umbral
         else:
             acepta = False
         if acepta:
@@ -321,7 +369,8 @@ def nal_ini(s_ln, s_alive):
 
 # ----------------------------------------------------------------------------- envoltorio Python
 def ils(iniciales, D, dem, Q, tiempo, cadenas=None, semilla=0, cbar=10.0, lmax=10.0, blink=0.01,
-        t0_rel=0.5, tf_rel=0.005, rvnd=False, orden_vnd=None, granular_k="auto", k_rec="auto", epoca=None, sync=2,
+        t0_rel=0.5, tf_rel=0.005, rvnd=False, orden_vnd=None, rvnd_fijos=0, vnd_sel=None, granular_k="auto", k_rec="auto",
+        k_rec2=0, epoca=None, sync=2,
         lexico_rutas=False, max_rutas=None, extra_rutas=None, traza=None, t_ref=None):
     """ILS-1 con `cadenas` en paralelo (por defecto, los hilos numba), durante `tiempo` segundos.
 
@@ -330,9 +379,15 @@ def ils(iniciales, D, dem, Q, tiempo, cadenas=None, semilla=0, cbar=10.0, lmax=1
     SISR: cbar clientes quitados de media, cuerdas de hasta lmax; blink = prob. de saltar un hueco.
     rvnd: orden de operadores aleatorio en cada VND. orden_vnd: operadores de la VND interna (códigos de
     vnd.OP_NAMES; -1 = hueco); None = los 12. [-1]*12 = SISR puro (sin búsqueda local por iteración);
-    [2, 0, 8, 1, 10] + [-1]*7 = sólo intra-ruta (diagnóstico del 16-12-2026). granular_k: filtro granular de la VND ("auto" =
+    [2, 0, 8, 1, 10] + [-1]*7 = sólo intra-ruta (diagnóstico del 16-12-2026). rvnd_fijos: con rvnd, nº de
+    operadores finales del orden que no se barajan (2 = cross-exchange y SWAP*, los caros, siempre al final).
+    vnd_sel: None = VND tras cada reconstrucción; f >= 0 = se rechaza sin VND la solución reconstruida cuyo
+    coste supera el umbral de aceptación en más de f veces la mejora media de la VND. granular_k: filtro granular de la VND ("auto" =
     VND_GRANULAR_K si n >= ILS_GRANULAR_DESDE). k_rec: reinserción mirando sólo las rutas de los k vecinos
-    ("auto" = 30 si n >= ILS_KREC_DESDE, si no todas las rutas).
+    ("auto" = 30 si n >= ILS_KREC_DESDE, si no todas las rutas). k_rec2: si las rutas de los k_rec vecinos no
+    admiten al cliente, se miran las de los vecinos k_rec..k_rec2 (<= 60) en lugar de todas las rutas, y si
+    tampoco, ruta nueva (0 = escaneo completo, como hasta ahora; con rutas cortas y llenas, el escaneo completo
+    domina el tiempo de cada iteración).
     Cada `epoca` segundos se sincroniza: cada `sync` épocas, la mitad peor de las cadenas reinicia
     desde la mejor solución global. lexico_rutas: acepta y guarda según (nº de rutas, coste).
     Devuelve (mejor solución, coste, info) con info['por_cadena'] = [(coste, rutas)] y traza."""
@@ -355,7 +410,7 @@ def ils(iniciales, D, dem, Q, tiempo, cadenas=None, semilla=0, cbar=10.0, lmax=1
     W = _ancho(dem, Q)
     R0 = max(len(s) for s in iniciales)
     extra = extra_rutas if extra_rutas is not None else max(3, R0 // 10)
-    ch = [_Cadena(iniciales[k % len(iniciales)], D, dem_f, Q, W, extra, use_nn, nn_v, kv)
+    ch = [_Cadena(iniciales[k % len(iniciales)], D, dem_f, Q, W, extra, use_nn, nn_v, kv, t_start + tiempo)
           for k in range(cadenas)]
     max_r = [max_rutas if max_rutas is not None else c.rt.shape[0] for c in ch]
     if lexico_rutas:
@@ -379,7 +434,8 @@ def ils(iniciales, D, dem, Q, tiempo, cadenas=None, semilla=0, cbar=10.0, lmax=1
                         use_nn, nn_v, kv, c.coste, c.mejor_coste, T0, Tf, t_ini, t_fin, plazo, 1 << 40,
                         float(cbar), float(lmax), float(blink), bool(rvnd),
                         int(np.random.SeedSequence([semilla, k, nep]).generate_state(1)[0] >> 1),
-                        int(max_r[k]), bool(lexico_rutas), ordv)
+                        int(max_r[k]), bool(lexico_rutas), ordv, int(12 - rvnd_fijos),
+                        -1.0 if vnd_sel is None else float(vnd_sel), int(min(max(0, k_rec2), nn_r.shape[1])))
         it, c.coste, mc, _, mej = r
         c.iter += it
         c.sin_mejora = 0 if mc < c.mejor_coste - 1e-9 else c.sin_mejora + 1

@@ -52,9 +52,11 @@ def _vi_kill(r, R, st_in, st_pr, nmov, dirty, alive):
 @njit(cache=True)
 def _vi_core(rt, ln, ld, route_of, alive, st_in, st_pr, k_i, k_v, nmov, dirty,
              D, dem, Q, base, max_iterations, order, max_seg, par_min_pairs, counts,
-             use_nn, nn, k_nn):
+             use_nn, nn, k_nn, plazo=np.inf):
     """VND (orden de operadores `order`, primera mejora salvo SWAP*) sobre las rutas vivas,
-    reutilizando la caché. Devuelve (nº de movimientos, nº de rutas vaciadas)."""
+    reutilizando la caché. Devuelve (nº de movimientos, nº de rutas vaciadas).
+    plazo: instante límite (time.perf_counter) o inf. Reserva los vectores de trabajo en cada llamada;
+    el ILS llama a _vi_core_ws con vectores reservados una sola vez (B2, 16-12-2026)."""
     R = rt.shape[0]
     n = D.shape[0]
     B = min(R, 64)
@@ -64,14 +66,41 @@ def _vi_core(rt, ln, ld, route_of, alive, st_in, st_pr, k_i, k_v, nmov, dirty,
     dl = np.empty(R, np.int64)
     isd = np.zeros(R, np.bool_)
     tmp = np.empty(2 * n + 4, np.int64)
+    return _vi_core_ws(rt, ln, ld, route_of, alive, st_in, st_pr, k_i, k_v, nmov, dirty, D, dem, Q, base,
+                       max_iterations, order, max_seg, par_min_pairs, counts, use_nn, nn, k_nn, plazo,
+                       pa, pb, of, oi, ov, dl, isd, tmp)
+
+
+def vi_buffers(R, n):
+    """Vectores de trabajo de _vi_core_ws para R rutas (filas) y n nodos."""
+    B = min(R, 64)
+    PB = max(2, 2 * R * B)
+    return (np.empty(PB, np.int64), np.empty(PB, np.int64), np.empty(PB, np.bool_), np.empty(PB, np.int64),
+            np.empty(PB), np.empty(R, np.int64), np.zeros(R, np.bool_), np.empty(2 * n + 4, np.int64))
+
+
+@njit(cache=True)
+def _vi_core_ws(rt, ln, ld, route_of, alive, st_in, st_pr, k_i, k_v, nmov, dirty,
+                D, dem, Q, base, max_iterations, order, max_seg, par_min_pairs, counts,
+                use_nn, nn, k_nn, plazo, pa, pb, of, oi, ov, dl, isd, tmp):
+    """Núcleo de _vi_core con los vectores de trabajo dados (isd debe llegar a False; se deja a False)."""
+    R = rt.shape[0]
+    B = min(R, 64)
     it = 0
     killed = 0
     while it < max_iterations:
         improved = False
+        vencido = False
         for oo in range(order.shape[0]):
             op = order[oo]
             if op < 0 or op > 11:
                 continue
+            if plazo < 1e300:
+                with numba.objmode(ahora="float64"):
+                    ahora = time.perf_counter()
+                if ahora >= plazo:
+                    vencido = True
+                    break
             nd = 0
             for r in range(R):
                 if dirty[op, r]:
@@ -184,7 +213,7 @@ def _vi_core(rt, ln, ld, route_of, alive, st_in, st_pr, k_i, k_v, nmov, dirty,
             counts[op] += 1
             improved = True
             break
-        if not improved:
+        if not improved or vencido:
             break
         it += 1
     return it, killed

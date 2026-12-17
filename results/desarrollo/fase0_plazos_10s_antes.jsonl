@@ -1,0 +1,7 @@
+{"inst": "X-n106-k14", "n": 105, "T": 10.0, "tiempo": 10.01, "pared": 10.01, "exceso": 0.1, "gap": 0.072, "rutas": 14, "it_ils": 7496, "t_cons": 0.0, "tiempos": {"constructor": 0.0, "ep": 0.0, "vnd": 0.01, "ils": 10.0}}
+{"inst": "X-n502-k39", "n": 501, "T": 10.0, "tiempo": 10.01, "pared": 10.01, "exceso": 0.1, "gap": 0.139, "rutas": 39, "it_ils": 5504, "t_cons": 0.11, "tiempos": {"constructor": 0.0, "ep": 0.0, "vnd": 0.17, "ils": 9.71}}
+{"inst": "X-n1001-k43", "n": 1000, "T": 10.0, "tiempo": 10.02, "pared": 10.03, "exceso": 0.2, "gap": 2.045, "rutas": 43, "it_ils": 984, "t_cons": 0.68, "tiempos": {"constructor": 0.0, "ep": 0.0, "vnd": 0.32, "ils": 8.97}}
+{"inst": "XL-n1094-k157", "n": 1093, "T": 10.0, "tiempo": 10.04, "pared": 10.04, "exceso": 0.4, "gap": 0.459, "rutas": 157, "it_ils": 1216, "t_cons": 0.27, "tiempos": {"constructor": 0.0, "ep": 0.0, "vnd": 0.52, "ils": 9.18}}
+{"inst": "XL-n1701-k562", "n": 1700, "T": 10.0, "tiempo": 10.06, "pared": 10.06, "exceso": 0.6, "gap": 4.906, "rutas": 599, "it_ils": 104, "t_cons": 0.8, "tiempos": {"constructor": 0.0, "ep": 3.55, "vnd": 1.27, "ils": 4.28}}
+{"inst": "XL-n1981-k13", "n": 1980, "T": 10.0, "tiempo": 15.6, "pared": 15.6, "exceso": 56.0, "gap": 7.783, "rutas": 14, "it_ils": null, "t_cons": 2.1, "tiempos": {"constructor": 0.0, "ep": 0.0, "vnd": 13.28}}
+{"inst": "Leuven1", "n": 3000, "T": 10.0, "tiempo": 10.06, "pared": 10.06, "exceso": 0.6, "gap": 2.024, "rutas": 203, "it_ils": 408, "t_cons": 3.73, "tiempos": {"constructor": 0.0, "ep": 0.0, "vnd": 1.21, "ils": 4.93}}

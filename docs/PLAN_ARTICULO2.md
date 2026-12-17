@@ -26,7 +26,7 @@ favorable a posteriori: la batería completa se informa igual.
 
 | # | Qué | Por qué (evidencia) | Criterio de terminado |
 |---|---|---|---|
-| T1 | **Plazos estrictos** en EP, VND, ILS y RCW | Flanders2: RCW +20 % y sin ILS (art. 1, F4). Con 1 hilo, las 8 semillas de la ronda 0 de la EP van en serie: comprobar que respeta su fracción del presupuesto | exceso < max(1 s; 1 %) en todas las instancias de R1–R4 |
+| T1 | **Plazos estrictos** en EP, VND, ILS y RCW (hecho el 16‑12, parche 02; RCW sin revisar) | Flanders2: RCW +20 % y sin ILS (art. 1, F4). Con 1 hilo, las 8 semillas de la ronda 0 de la EP van en serie: comprobar que respeta su fracción del presupuesto | exceso < max(1 s; 1 %) en todas las instancias de R1–R4 |
 | T2 | **Configuración de un hilo** (semillas por ronda, fracción de EP, cadenas) | todo se ajustó con 16 hilos | R1 con la configuración nueva no peor que con la de 16 hilos |
 | T3 | **Motor de búsqueda local v2**: vecindarios granulares por nodo con evaluación O(1), exploración selectiva (nodos activos), rutas con datos de segmento (sirve para CVRPTW), sin cachés O(R²); reconstrucción granular en el ILS | diagnóstico 16‑12 (`docs/ANALISIS_MEJORAS_MOTOR.md`): 4–60× menos iteraciones que AILS-II/FILO2 en rutas muy cortas o muy largas; sin la VND inter-ruta el ILS hace ×100 iteraciones y mejora | iteraciones/s ≥ las de AILS-II en todas las clases de longitud de ruta del banco de desarrollo |
 | T4 | **Sin matriz densa**: kNN + distancias desde coordenadas; candidatos de RACER restringidos a rutas cercanas | D: n² (Flanders2 3,6 GB en float32); RACER ≈ n^2,5 con 1 hilo | Flanders2 con < 2 GB; escalado medido hasta ≥ 10⁵ clientes (sintéticas e I de FILO2) |

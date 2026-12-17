@@ -1,0 +1,4 @@
+{"inst": "XL-n1701-k562", "n": 1700, "opcion": "base", "semilla": 1, "T": 10.0, "gap": 4.5036, "rutas": 596, "it": 279, "it_s": 27.9, "t": 10.01}
+{"inst": "XL-n1701-k562", "n": 1700, "opcion": "k2_60", "semilla": 1, "T": 10.0, "gap": 5.444, "rutas": 605, "it": 127, "it_s": 12.0, "t": 10.57}
+{"inst": "XL-n1701-k562", "n": 1700, "opcion": "sisr", "semilla": 1, "T": 10.0, "gap": 5.4544, "rutas": 587, "it": 25108, "it_s": 2509.7, "t": 10.0}
+{"inst": "XL-n1701-k562", "n": 1700, "opcion": "sisr_k2", "semilla": 1, "T": 10.0, "gap": 5.789, "rutas": 606, "it": 216356, "it_s": 21627.3, "t": 10.0}

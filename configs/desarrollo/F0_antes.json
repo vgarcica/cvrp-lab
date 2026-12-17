@@ -1,0 +1,22 @@
+{
+  "_comentario": "Fase 0 (16-12-2026): banco de desarrollo provisional, fuera de R1. 7 instancias con rutas de 3 a 152 clientes, 3 semillas, 30 s, 1 hilo. Se ejecuta con el código anterior (F0_antes, commit 4508b7c) y con el nuevo (F0_despues*), con la misma configuración salvo 'mejora'.",
+  "instancias": [
+    "X-n502-k39",
+    "X-n513-k21",
+    "X-n1001-k43",
+    "XL-n1094-k157",
+    "XL-n1701-k562",
+    "XL-n1981-k13",
+    "Leuven1"
+  ],
+  "metodos": [
+    "RACERg50+EP-ILS-RVNDi"
+  ],
+  "semillas": 3,
+  "tiempo": {
+    "tiempo_s": 30
+  },
+  "paralelo": 2,
+  "hilos": 1,
+  "nombre": "F0_antes"
+}

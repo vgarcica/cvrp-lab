@@ -19,9 +19,9 @@ artículo 1 (versiones, experimentos D/F, decisiones) está en
 | 1 | Crear repositorio **privado** `cvrp-lab` en GitHub, descomprimir, primer commit (sin `docs/envios/`) | Víctor | ya |
 | 2 | WSL2 + Ubuntu 24.04; `apt install git cmake g++ make default-jdk python3-venv`; `pip install -e .[experiments,pyvrp,dev]`; `pytest` | Víctor (o Claude Code) | esta semana |
 | 3 | `bash scripts/rivales/compilar_rivales.sh` y `python scripts/campana.py configs/R0_humo.json` en WSL2 | Víctor | esta semana (~10 min) |
-| 4 | **Fase 0** de `docs/ANALISIS_MEJORAS_MOTOR.md`: T1 plazos · coste fijo por iteración del ILS (B2) · sin VND inicial completa (B8) · EP sólo si compensa (C1) · probar SISR + VND ligera (B6) | Claude Code | esta semana y la siguiente (3–5 días) |
+| 4 | ~~Fase 0~~ hecha el 16‑12 (parche 02): plazos arreglados; calidad sin cambios (ver ANALISIS §8) | — | hecho |
 | 4b | Fijar el **banco de desarrollo** (12 instancias fuera de R1–R3, 4 clases de L) | Víctor + Claude | antes de la fase 1 |
-| 5 | **R1** (piloto 20 X, 7 métodos, 5 semillas, 0,6·n s) con lo que salga de la fase 0 | máquina de Víctor | una noche tras la fase 0 (~8 h con 6 en paralelo) |
+| 5 | **R1** (piloto 20 X, 7 métodos, 5 semillas, 0,6·n s) con el código del parche 02: línea base honesta | máquina de Víctor | esta noche o la siguiente (~8 h con 6 en paralelo) |
 | 5b | **Fase 1: motor de búsqueda local v2** (granular por nodo, O(1), nodos activos, datos de segmento) | Claude Code | enero (2–3 semanas) |
 | 6 | Leer AILS-II y FILO2 completos (presupuestos, máquinas, cómo informan) | Víctor + Claude | enero |
 | 7 | Importar las 100 XL de CVRPLIB (`scripts/instancias.py --importar`) y `--comprobar` | Víctor | enero |
@@ -30,6 +30,14 @@ artículo 1 (versiones, experimentos D/F, decisiones) está en
 | 10 | Artículo 1: experimento opcional de Paessens como arranque en XL (pregunta probable de revisor, ~2 h) | — | si hay hueco antes de la revisión |
 
 ## Decisiones
+
+**16‑12‑2026 (noche) · Fase 0 terminada** (parche 02; `docs/ANALISIS_MEJORAS_MOTOR.md` §8)
+- Plazos: el método respeta T con 1 hilo (XL-n1981 con 10 s: de 15,6 a 10,0 s).
+- `rvnd_fijos=2` por defecto: las VND completas dejan cross-exchange y SWAP* al final. VND inicial de XL-n1981 de
+  9,2 a ~1,5 s. En cvrp-lab, `RACER+EP-ILS-RVNDi` ya no es exactamente el del artículo 1.
+- F0 (7 instancias × 3 semillas × 30 s): calidad media igual (2,230 → 2,223 %, p = 0,81). VND selectiva y
+  reinserción sin escaneo completo, probadas y descartadas.
+- No hay victorias rápidas: el siguiente paso con efecto es la fase 1 (motor de búsqueda local v2).
 
 **16‑12‑2026 (tarde) · Diagnóstico del motor** (`docs/ANALISIS_MEJORAS_MOTOR.md`, datos en
 `results/diagnostico_2026-12-16/`)

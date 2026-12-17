@@ -124,11 +124,46 @@ def test_rregret_equivalente(inst):
     _ok(i2["best_cost_solution"][1], i2["best_cost_solution"][0], inst)
 
 
+# ----------------------------------------------------------------------------- fase 0 (16-12-2026)
+def test_vnd_fast_respeta_plazo(inst):
+    import time
+    D, d, Q = inst["D"], inst["demand"], inst["capacity"]
+    s0 = R.clarke_wright(D, d, Q)
+    t = time.perf_counter()
+    s, c, _ = R.vnd_fast(s0, D, d, Q, mode="best_of_two", plazo=time.perf_counter())   # plazo ya vencido
+    assert time.perf_counter() - t < 1.0
+    _ok(s, c, inst)
+    assert c <= R.routes_cost(s0, D) + 1e-9
+
+
+@pytest.mark.parametrize("kw", [dict(vnd_sel=1.0), dict(rvnd_fijos=2), dict(k_rec2=20), dict(orden_vnd=[-1] * 12)])
+def test_ils_opciones_fase0(inst, kw):
+    D, d, Q = inst["D"], inst["demand"], inst["capacity"]
+    _, _, i0 = R.rre_lazy_vnd(D, d, Q)
+    c0, s0 = i0["best_cost_solution"]
+    for t in (0.05, 3.0, 20.0):
+        s, c, info = R.ils([s0], D, d, Q, t, cadenas=1, semilla=3, rvnd=True, **kw)
+        if info["iteraciones"] > 0:
+            break
+    _ok(s, c, inst)
+    assert c <= c0 + 1e-6 and info["iteraciones"] > 0
+
+
+def test_ep_max_L_salta_la_ep(inst):
+    D, d, Q = inst["D"], inst["demand"], inst["capacity"]
+    s, c, info = R.rre_ep_vnd(D, d, Q, semillas=2, tiempo=1.0, fase2="ils", vnd_modo="rvnd", rvnd_fijos=2,
+                              ep_max_L=0.5)
+    _ok(s, c, inst)
+    assert info["tiempos"]["ep"] == 0.0
+
+
 def test_ils_factible_y_mejora(inst):
     D, d, Q = inst["D"], inst["demand"], inst["capacity"]
     _, _, i0 = R.rre_lazy_vnd(D, d, Q)
     c0, s0 = i0["best_cost_solution"]
-    R.ils([s0], D, d, Q, 0.05, cadenas=2, semilla=1, rvnd=True)      # compilar fuera del segundo medido
+    for t in (0.05, 3.0, 20.0):                                       # compilar fuera del segundo medido
+        if R.ils([s0], D, d, Q, t, cadenas=2, semilla=1, rvnd=True)[2]["iteraciones"] > 0:
+            break
     s, c, info = R.ils([s0], D, d, Q, 1.0, cadenas=2, semilla=1, rvnd=True)
     _ok(s, c, inst)
     assert c <= c0 + 1e-6 and info["iteraciones"] > 0

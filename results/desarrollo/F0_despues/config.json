@@ -1,0 +1,31 @@
+{
+ "instancias": [
+  "X-n502-k39",
+  "X-n513-k21",
+  "X-n1001-k43",
+  "XL-n1094-k157",
+  "XL-n1701-k562",
+  "XL-n1981-k13",
+  "Leuven1"
+ ],
+ "metodos": [
+  "RACERg50+EP-ILS-RVNDi"
+ ],
+ "semillas": [
+  0,
+  1,
+  2
+ ],
+ "tiempo": {
+  "tiempo_s": 30
+ },
+ "paralelo": 2,
+ "hilos": 1,
+ "nombre": "F0_despues",
+ "mejora": {
+  "rvnd_fijos": 2
+ },
+ "nucleos": "auto",
+ "objetivo": "coste",
+ "rcw": null
+}

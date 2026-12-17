@@ -493,7 +493,7 @@ def rre_ep_vnd(D, dem, Q, secuencia=None, insertion_policy="original", vnd_modo=
                tiempo=None, max_semillas=None, fase2="enfocada", nivel_fijo=True, margen_fijo=0.02,
                margen_tercera=0.005, cadenas_base=False, vnd_inc=None, granular_k="auto", objetivo="ambos", rre_granular_k=None,
                regret_k=2, p_regret=0.5, ils_kw=None, ep_fraccion_ils=0.3, inicial=None, ronda0=True,
-               **ep_kw):
+               rvnd_fijos=0, ep_max_L=None, **ep_kw):
     """RRE lazy + bolsa de expulsión (EP) + VND, con bifurcación sucesiva por niveles de rutas.
 
     secuencia: "RRE-EP-VND" (defecto) RRE lazy -> EP -> VND
@@ -541,6 +541,11 @@ def rre_ep_vnd(D, dem, Q, secuencia=None, insertion_policy="original", vnd_modo=
     inicial: lista de soluciones de partida de un constructor externo (CW, RCW, RAC, RACER...): sustituye
         al RACER interno; la EP parte de la de menos rutas y el nivel inicial es su VND.
     ronda0: False = sin ronda 0 de EP (p. ej. constructor + VND + ILS directamente).
+    rvnd_fijos: con vnd_modo="rvnd", nº de operadores caros (cross-exchange y SWAP*) que van siempre al final
+        del orden aleatorio de las VND completas (0 = permutación completa, como hasta v0.8.8).
+    ep_max_L: si no es None, la ronda 0 de EP sólo se ejecuta cuando la longitud media de ruta en la cota,
+        n / ceil(sum d / Q), es <= ep_max_L (la EP ayuda con rutas cortas y estorba con largas; art. 1, D2).
+    Con límite de tiempo, las VND completas reciben el plazo vigente (se cortan al vencer; T1, 16-12-2026).
     Con límite de tiempo, la VND de las soluciones de la EP se omite cuando el plazo vigente se ha agotado
     (evita que una EP con muchos niveles, p. ej. desde CW en n grande, se pase del presupuesto).
     insertion_policy: "original" | "regret" (regret-k, k = regret_k) | "rregret" (por tramos al azar con
@@ -586,11 +591,20 @@ def rre_ep_vnd(D, dem, Q, secuencia=None, insertion_policy="original", vnd_modo=
         gk = None if granular_k is None else int(granular_k)
     rng_vnd = np.random.default_rng(_semilla(semilla_base, 31337))     # órdenes RVND (hilo principal)
 
+    def _plazo():
+        return None if tiempo is None else t_ini + lim[0]
+
+    def _orden_rvnd():
+        if rvnd_fijos:
+            caros = [6, 7][-int(rvnd_fijos):] if int(rvnd_fijos) <= 2 else [6, 7]
+            baratos = [o for o in range(12) if o not in caros]
+            return tuple(int(baratos[i]) for i in rng_vnd.permutation(len(baratos))) + tuple(caros)
+        return tuple(int(o) for o in rng_vnd.permutation(12))
+
     def _vnd_completa(sol):
         if modo == "rvnd":
-            return vnd_fast(sol, D, dem, Q, order=tuple(int(o) for o in rng_vnd.permutation(12)),
-                            mode="original", granular_k=gk)
-        return vnd_fast(sol, D, dem, Q, mode=modo, granular_k=gk)
+            return vnd_fast(sol, D, dem, Q, order=_orden_rvnd(), mode="original", granular_k=gk, plazo=_plazo())
+        return vnd_fast(sol, D, dem, Q, mode=modo, granular_k=gk, plazo=_plazo())
 
     tiempos = {"constructor": 0.0, "ep": 0.0, "vnd": 0.0}
     t = time.perf_counter()
@@ -626,7 +640,7 @@ def rre_ep_vnd(D, dem, Q, secuencia=None, insertion_policy="original", vnd_modo=
                      "best_of_two": [_ORD_ORIG, _ORD_SS]}.get(modo)
 
     def ordenes():
-        return ordenes_fijos if ordenes_fijos is not None else [tuple(int(o) for o in rng_vnd.permutation(12))]
+        return ordenes_fijos if ordenes_fijos is not None else [_orden_rvnd()]
 
     estado = {}                                    # rutas -> estado VNDi de mejor[rutas] (o None)
 
@@ -719,6 +733,8 @@ def rre_ep_vnd(D, dem, Q, secuencia=None, insertion_policy="original", vnd_modo=
         traza.append(dict(semillas=usadas, t=time.perf_counter() - t_ini, coste=cmin[1][0], rutas=cmin[0],
                           coste_min_rutas=mejor[rmin][0], min_rutas=rmin))
     _anotar()                                      # punto inicial: RRE lazy + VND
+    if ep_max_L is not None and (len(dem) - 1) / max(1, lb) > float(ep_max_L):
+        ronda0 = False                             # rutas largas: sin ronda 0 de EP
     if ronda0:
         _ronda(semillas)                           # ronda 0 = v0.1
     info_ep["rondas"] = 1

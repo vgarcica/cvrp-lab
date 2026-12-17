@@ -15,6 +15,7 @@ archivado en Zenodo con doi:10.5281/zenodo.25166026), copiado el 16‑12‑2026.
 | — | `src/cvrplab/rivales.py`, `campana.py`, `scripts/campana.py`, `scripts/instancias.py`, `scripts/comprobar_regresion.py`, `scripts/rivales/`, `configs/R*.json`, `tests/test_rivales.py`, `tests/datos/referencia_racer_v088.csv` | nuevos |
 | `banco.calentar_metodos` | igual + repetición | repite el calentamiento hasta que el ILS itera (ver HOJA, 16‑12) |
 | `pyvrp_puente.CARPETA` | relativo a la raíz del repositorio | antes relativo al directorio de trabajo |
+| `RACER+EP-ILS-RVNDi` (método completo) | desde el parche 02 (16‑12) | plazos estrictos y `rvnd_fijos=2` (cross-exchange y SWAP* al final de las VND completas): ya no es exactamente el del artículo 1 |
 
 No se copiaron: configuraciones D/F, `results/`, notebook, `scripts/tablas_articulo1.py`, `figuras_articulo1.py`,
 `comprobar_articulo1.py` (sustituido por `comprobar_regresion.py` con su tabla de referencia), baselines de VeRyPy.

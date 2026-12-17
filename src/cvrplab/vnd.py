@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 """VND rápida (vnd_fast): 12 operadores, caché por ruta/par, SWAP* O(L1·L2), modos original/swapstar_first/best_of_two."""
+import time
+
+import numba
 import numpy as np
 from numba import njit
 from numba import prange
@@ -559,7 +562,8 @@ def _eval_pairs_par(op, pa, pb, npairs, rt, ln, ld, D, dem, Q, base, max_seg,
 # ------------------------------------------------- núcleo VND
 @njit(cache=True)
 def _vnd_fast_core(rt, ln, D, dem, Q, base, max_iterations, order, max_seg,
-                   par_min_pairs, record, use_nn, nn, k_nn):
+                   par_min_pairs, record, use_nn, nn, k_nn, plazo):
+    # plazo: instante límite (time.perf_counter) o inf; se comprueba antes de cada operador (T1, 16-12-2026)
     R = rt.shape[0]
     n = D.shape[0]
     ld = np.zeros(R)
@@ -590,10 +594,17 @@ def _vnd_fast_core(rt, ln, D, dem, Q, base, max_iterations, order, max_seg,
     it = 0
     while it < max_iterations:
         improved = False
+        vencido = False
         for oo in range(order.shape[0]):
             op = order[oo]
             if op < 0 or op > 11:
                 continue
+            if plazo < 1e300:
+                with numba.objmode(ahora="float64"):
+                    ahora = time.perf_counter()
+                if ahora >= plazo:
+                    vencido = True
+                    break
             # ---- 1. refrescar la caché de este operador (sólo rutas sucias)
             nd = 0
             for r in range(R):
@@ -708,7 +719,7 @@ def _vnd_fast_core(rt, ln, D, dem, Q, base, max_iterations, order, max_seg,
                 tr_cost[it] = _vf_total_cost(rt, ln, D, base)
             improved = True
             break
-        if not improved:
+        if not improved or vencido:
             break
         it += 1
     return counts, it, n_scans, tr_code[:it if record else 0].copy(), tr_cost[:it if record else 0].copy()
@@ -742,7 +753,7 @@ def _vf_result(rt, ln, D, counts, it, nsc, trc, trv, return_info):
 
 def vnd_fast(routes, D, dem, Q, order=(0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 6, 7), max_iterations=100000,
              max_seg=3, verbose=False, granular_k="auto", parallel=True, par_min_pairs=64,
-             return_info=False, mode="best_of_two"):
+             return_info=False, mode="best_of_two", plazo=None):
     """VND rápida. Misma interfaz y salida que vnd(): (rutas [0,...,0], coste, {operador: nº mejoras}).
 
     mode="original"       : MISMA trayectoria que vnd_original con el `order` dado (el más rápido).
@@ -758,6 +769,8 @@ def vnd_fast(routes, D, dem, Q, order=(0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 6, 7), ma
                    cliente de la otra entre sus k vecinos). No conserva la trayectoria exacta.
     return_info  : añade un 4º elemento: traza (operador y coste tras cada movimiento), iteraciones,
                    pares evaluados y, en best_of_two, el modo ganador y los costes de ambos.
+    plazo        : instante límite (time.perf_counter) o None. Al vencer, devuelve la solución actual
+                   (factible, quizá no óptimo local). Se comprueba antes de evaluar cada operador.
     """
     if mode not in VND_MODES:
         raise ValueError(f"mode debe ser uno de {VND_MODES}")
@@ -777,11 +790,12 @@ def vnd_fast(routes, D, dem, Q, order=(0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 6, 7), ma
     order_s = np.array([7] + [o for o in order if o != 7], dtype=np.int64)
     record = bool(return_info or verbose)
     pmp = int(par_min_pairs) if parallel else 1 << 62
+    pz = np.inf if plazo is None else float(plazo)
 
     def run_one(ordr):
         r_, l_ = rt.copy(), ln.copy()
         c, it, sc, tc, tv = _vnd_fast_core(r_, l_, D, dem, float(Q), 0, int(max_iterations), ordr,
-                                           int(max_seg), pmp, record, use_nn, nn, kk)
+                                           int(max_seg), pmp, record, use_nn, nn, kk, pz)
         return _vf_result(r_, l_, D, c, it, sc, tc, tv, return_info)
 
     if mode == "original":

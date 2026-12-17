@@ -35,6 +35,7 @@ RIVALES = {"PyVRP-ILS": None, "PyVRP-HGS": "0.12.2",          # nombre -> versi√
 
 # Par√°metros por defecto de la mejora (se combinan con los del experimento)
 MEJORA_DEFECTO = dict(semillas_ronda="auto", margen_tercera=0.005, ep_fraccion_ils=0.3, ils_kw={},
+                      rvnd_fijos=2, ep_max_L=None,
                       procesos_pyvrp=None, version_hgs="0.12.2", procesos_rivales=1, nucleos_rivales=None)
 
 
@@ -157,7 +158,8 @@ def resolver(nombre, I, rep=0, tiempo=None, objetivo="coste", rcw=None, mejora=N
         resto = None if tiempo is None else max(0.0, tiempo - tc)
         s, c, i = rre_ep_vnd(D, dem, Q, inicial=C["soluciones"], semillas=semillas_por_ronda(p["semillas_ronda"]),
                              semilla_base=int(rep), tiempo=resto, max_semillas=max_semillas, objetivo=objetivo,
-                             margen_tercera=p["margen_tercera"], granular_k=gk, **vnd_kw, **fase)
+                             margen_tercera=p["margen_tercera"], granular_k=gk, rvnd_fijos=p["rvnd_fijos"],
+                             ep_max_L=p["ep_max_L"], **vnd_kw, **fase)
         res = dict(min_coste=tuple(i["best_cost_solution"]), min_rutas=(float(c), s))
         for x in i.get("traza", []):
             traza.append(dict(t=tc + x["t"], coste=x["coste"], rutas=x["rutas"],

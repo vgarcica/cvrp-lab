@@ -34,7 +34,7 @@ cd ~ && git clone git@github.com:vgarcica/cvrp-lab.git && cd cvrp-lab     # o co
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .[experiments,pyvrp,dev]
 bash scripts/rivales/compilar_rivales.sh          # ~2 min; deja rivales/bin/ y rivales/VERSIONES.txt
-python -m pytest -q                               # 57 tests (los de rivales ya no se saltan)
+python -m pytest -q                               # 63 tests (los de rivales ya no se saltan)
 python scripts/campana.py configs/R0_humo.json    # prueba de humo, ~5 min
 ```
 Trabajar dentro del sistema de ficheros de Linux (`~/cvrp-lab`), no en `/mnt/c/...` (mucho más lento).

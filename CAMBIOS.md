@@ -1,5 +1,22 @@
 # Cambios
 
+## Parche 02 · 16‑12‑2026 · fase 0
+- **T1 plazos.** `vnd_fast(..., plazo=)` y `_vi_core(..., plazo=)` se cortan al vencer (comprobación antes de cada
+  operador). `rre_ep_vnd` pasa el plazo vigente a sus VND completas. La VNDi inicial de cada cadena del ILS recibe
+  el fin del presupuesto. El ILS mira el reloj en cada iteración cuando tardan > 1 ms, y entonces su VNDi también
+  recibe el plazo. XL-n1981 con 10 s: de 15,6 a 10,0 s.
+- **`rvnd_fijos`** (`rre_ep_vnd`, `ils` y `MEJORA_DEFECTO`): con orden aleatorio, cross-exchange y SWAP* van
+  siempre al final. **Por defecto 2 en el método completo** (en el artículo 1 era 0, permutación completa).
+- `vndi._vi_core_ws` y `vi_buffers`: núcleo de la VNDi con vectores de trabajo dados. El ILS los reserva una vez.
+- Opciones nuevas, desactivadas por defecto tras probarlas: `ils(vnd_sel=)` (VND selectiva), `ils(k_rec2=)`
+  (reinserción sin escaneo completo) y `rre_ep_vnd(ep_max_L=)` / `mejora["ep_max_L"]` (EP sólo con rutas cortas;
+  sin evaluar).
+- `experiments/diag_plazos.py` y `diag_ils_opciones.py`; `configs/desarrollo/F0_*.json`; `results/desarrollo/`
+  (campañas F0 antes/después y pruebas de la fase 0).
+- Tests: 63 (+6: plazo de la VND, cuatro opciones del ILS y EP condicional). El test del ILS compila antes de
+  medir aunque la caché de numba esté vacía.
+- `docs/ANALISIS_MEJORAS_MOTOR.md` §8: resultado de la fase 0.
+
 ## Parche 01 · 16‑12‑2026 · diagnóstico del motor
 - `docs/ANALISIS_MEJORAS_MOTOR.md`: diagnóstico medido y catálogo de mejoras (búsqueda local, ILS, EP, RACER,
   escala, ajuste) con priorización por fases.

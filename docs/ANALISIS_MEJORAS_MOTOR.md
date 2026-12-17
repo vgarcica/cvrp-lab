@@ -326,3 +326,40 @@ sufrimos y AILS-II no), y (3) la escala (XXL) si E/F lo permiten. El diseño A3 
   Operations Research Perspectives 3, 43–58. https://doi.org/10.1016/j.orp.2016.09.002
 - Kindervater, G. A. P., Savelsbergh, M. W. P. (1997). *Vehicle routing: handling edge exchanges.* En Aarts y Lenstra
   (eds.), Local Search in Combinatorial Optimization, Wiley, 337–360.
+
+## 8. Fase 0: resultado (16‑12‑2026, noche)
+
+Banco provisional F0 (`configs/desarrollo/F0_*.json`): 7 instancias fuera de R1, con rutas de 3 a 152 clientes,
+3 semillas, 30 s, 1 hilo. El mismo método antes (commit 4508b7c) y después. Datos en `results/desarrollo/`.
+
+| Instancia | L | Gap antes | Gap después | Tiempo máx. antes → después | Iteraciones ILS antes → después |
+|---|---|---|---|---|---|
+| X-n502-k39 | 13 | 0,092 % | 0,094 % | 30,0 → 30,0 s | 17 469 → 15 908 |
+| X-n513-k21 | 24 | 0,910 % | 0,738 % | 30,0 → 30,0 s | 10 272 → 10 013 |
+| X-n1001-k43 | 23 | 1,890 % | 1,876 % | 30,1 → 30,2 s | 2 933 → 2 645 |
+| XL-n1094-k157 | 7 | 0,339 % | 0,315 % | 30,1 → 30,0 s | 4 211 → 3 943 |
+| XL-n1701-k562 | 3 | 3,802 % | 4,037 % | 30,2 → 30,0 s | 541 → 547 |
+| XL-n1981-k13 | 152 | 7,173 % | 6,976 % | 31,1 → 30,0 s | 53 → 126 |
+| Leuven1 | 15 | 1,405 % | 1,521 % | 30,1 → 30,0 s | 2 261 → 1 908 |
+| **Media** | | **2,230 %** | **2,223 %** | | |
+
+Wilcoxon por instancia: p = 0,81. Por ejecución: 8 mejores y 13 peores. **Sin cambio de calidad.** Las diferencias
+de iteraciones fuera de XL-n1981 son ruido de correr 2 trabajos a la vez en 2 núcleos. En una prueba A/B en serie,
+el ILS nuevo itera igual o algo más rápido: X-n502, 591 y 562 it/s frente a 556 y 563; Leuven1, 85 y 79 frente a
+77 y 78.
+
+| Cambio | Resultado |
+|---|---|
+| **T1 plazos**: VND completa, VNDi, inicio de cadena del ILS y reloj del ILS adaptativo (cada iteración si tardan > 1 ms) | ✔ XL-n1981 con 10 s: de 15,6 a 10,0 s. En F0 ninguna ejecución pasa de 30,2 s |
+| **VND completas con cross-exchange y SWAP\* al final** del orden aleatorio (`rvnd_fijos=2`, nuevo valor por defecto) | ✔ VND inicial de XL-n1981 de 9,2 a ~1,5 s; iteraciones de ILS ×2,4; calidad media igual |
+| **B2** vectores de la VNDi reservados una vez | Neutro. La hipótesis (reservas de memoria) era falsa. El suelo de ~2 500 it/s con rutas cortas lo marca la reinserción: si ninguna ruta vecina admite al cliente, se recorren todas (×8,4 iteraciones sin ese recorrido) |
+| **Reinserción sin escaneo completo** (`k_rec2`) | ✘ ×8,4 iteraciones, pero abre rutas (606 frente a 587) y empeora. Queda desactivado |
+| **B6 VND selectiva** (`vnd_sel`): no pulir lo que ya está muy por encima del umbral de aceptación | ✘ ×2–9 iteraciones pero peor en las 4 instancias probadas (p. ej. X-n1001: 2,9–3,1 % frente a 2,0–2,3 %). Queda desactivado |
+| **C1 EP sólo con rutas cortas** (`ep_max_L`) | Implementado, sin evaluar: en el banco la EP sólo actúa en XL-n1701 |
+| SISR puro en el método completo | Pendiente: necesita reservar tiempo para la VND final |
+
+**Conclusión.** La fase 0 arregla los plazos y el arranque con rutas largas, pero **no mueve la calidad**: no había
+victorias rápidas. El ×100 de iteraciones sólo aparece quitando la VND por pares, y sin una búsqueda local que la
+sustituya se pierde lo que la VND aportaba. Siguiente paso: fase 1 (motor de búsqueda local v2). En su diseño entra
+también la reinserción con rutas llenas (índice de rutas con holgura o capacidad penalizada, A6), que es lo que
+frena las instancias de rutas cortas.

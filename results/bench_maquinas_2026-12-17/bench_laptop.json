@@ -1,0 +1,433 @@
+{
+  "etiqueta": "laptop",
+  "fecha": "2026-12-17T13:45:15",
+  "hardware": {
+    "sistema": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.13",
+    "maquina": "AMD64",
+    "procesador": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "cpu_logicos": 16,
+    "cpu_fisicos": 8,
+    "ram_gb": 31.3,
+    "cpu_modelo": "AMD Ryzen 7 260 w/ Radeon 780M Graphics"
+  },
+  "entorno": {
+    "cvrplab": "0.9.0.dev0",
+    "git_commit": "5f98928",
+    "python": "3.12.13",
+    "numpy": "2.4.6",
+    "numba": "0.65.1",
+    "plataforma": "Windows-11-10.0.26300-SP0",
+    "procesador": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+    "cpu_count": 16,
+    "hilos_numba": 1,
+    "capa_hilos": "tbb",
+    "fecha": "2026-12-17T13:45:15",
+    "rivales": null,
+    "config": {
+      "D_FLOAT32": true,
+      "GRANULAR_DESDE": 2000,
+      "VND_GRANULAR_K": 20,
+      "VNDI_GRANULAR_K": 30,
+      "VND_MODO": "best_of_two",
+      "ILS_GRANULAR_DESDE": 400,
+      "ILS_KREC_DESDE": 1000
+    }
+  },
+  "hilos": [
+    1,
+    8,
+    16
+  ],
+  "reps": 3,
+  "racer": [
+    {
+      "instancia": "X-n1001-k43",
+      "constructor": "RACER",
+      "hilos": 1,
+      "hilos_numba": 1,
+      "tiempo_med_s": 0.773,
+      "tiempos_s": [
+        0.773,
+        0.7778,
+        0.7635
+      ],
+      "coste_check": 76438.0,
+      "evals": 27789
+    },
+    {
+      "instancia": "X-n1001-k43",
+      "constructor": "RACER",
+      "hilos": 8,
+      "hilos_numba": 8,
+      "tiempo_med_s": 0.3563,
+      "tiempos_s": [
+        0.3762,
+        0.3492,
+        0.3563
+      ],
+      "coste_check": 76438.0,
+      "evals": 27789
+    },
+    {
+      "instancia": "X-n1001-k43",
+      "constructor": "RACER",
+      "hilos": 16,
+      "hilos_numba": 16,
+      "tiempo_med_s": 0.3549,
+      "tiempos_s": [
+        0.3612,
+        0.3549,
+        0.3343
+      ],
+      "coste_check": 76438.0,
+      "evals": 27789
+    },
+    {
+      "instancia": "Leuven1",
+      "constructor": "RACERg50",
+      "hilos": 1,
+      "hilos_numba": 1,
+      "tiempo_med_s": 3.9258,
+      "tiempos_s": [
+        3.989,
+        3.9258,
+        3.8261
+      ],
+      "coste_check": 199316.0,
+      "evals": 177599
+    },
+    {
+      "instancia": "Leuven1",
+      "constructor": "RACERg50",
+      "hilos": 8,
+      "hilos_numba": 8,
+      "tiempo_med_s": 1.4318,
+      "tiempos_s": [
+        1.5698,
+        1.4278,
+        1.4318
+      ],
+      "coste_check": 199316.0,
+      "evals": 177599
+    },
+    {
+      "instancia": "Leuven1",
+      "constructor": "RACERg50",
+      "hilos": 16,
+      "hilos_numba": 16,
+      "tiempo_med_s": 1.3839,
+      "tiempos_s": [
+        1.3863,
+        1.3839,
+        1.3497
+      ],
+      "coste_check": 199316.0,
+      "evals": 177599
+    }
+  ],
+  "ils_fuerte": [
+    {
+      "instancia": "X-n502-k39",
+      "n": 501,
+      "constructor": "RACER",
+      "hilos": 1,
+      "iter_totales": 3200,
+      "iter_por_hilo": 3200,
+      "tiempo_med_s": 4.6632,
+      "tiempos_s": [
+        4.7101,
+        4.6632,
+        4.6602
+      ],
+      "it_s_total": 686.2,
+      "coste_check": 69333.0,
+      "acept_check": 2822
+    },
+    {
+      "instancia": "X-n502-k39",
+      "n": 501,
+      "constructor": "RACER",
+      "hilos": 8,
+      "iter_totales": 3200,
+      "iter_por_hilo": 400,
+      "tiempo_med_s": 0.7407,
+      "tiempos_s": [
+        0.7581,
+        0.7022,
+        0.7407
+      ],
+      "it_s_total": 4320.2,
+      "coste_check": 69441.0,
+      "acept_check": 2852
+    },
+    {
+      "instancia": "X-n502-k39",
+      "n": 501,
+      "constructor": "RACER",
+      "hilos": 16,
+      "iter_totales": 3200,
+      "iter_por_hilo": 200,
+      "tiempo_med_s": 0.5326,
+      "tiempos_s": [
+        0.531,
+        0.5668,
+        0.5326
+      ],
+      "it_s_total": 6008.1,
+      "coste_check": 69434.0,
+      "acept_check": 2856
+    },
+    {
+      "instancia": "X-n1001-k43",
+      "n": 1000,
+      "constructor": "RACER",
+      "hilos": 1,
+      "iter_totales": 640,
+      "iter_por_hilo": 640,
+      "tiempo_med_s": 8.9164,
+      "tiempos_s": [
+        8.9373,
+        8.8407,
+        8.9164
+      ],
+      "it_s_total": 71.8,
+      "coste_check": 74140.0,
+      "acept_check": 400
+    },
+    {
+      "instancia": "X-n1001-k43",
+      "n": 1000,
+      "constructor": "RACER",
+      "hilos": 8,
+      "iter_totales": 640,
+      "iter_por_hilo": 80,
+      "tiempo_med_s": 1.4009,
+      "tiempos_s": [
+        1.337,
+        1.4009,
+        1.4619
+      ],
+      "it_s_total": 456.8,
+      "coste_check": 74518.0,
+      "acept_check": 482
+    },
+    {
+      "instancia": "X-n1001-k43",
+      "n": 1000,
+      "constructor": "RACER",
+      "hilos": 16,
+      "iter_totales": 640,
+      "iter_por_hilo": 40,
+      "tiempo_med_s": 1.0821,
+      "tiempos_s": [
+        1.0821,
+        1.1212,
+        1.0459
+      ],
+      "it_s_total": 591.4,
+      "coste_check": 74549.0,
+      "acept_check": 496
+    },
+    {
+      "instancia": "XL-n1094-k157",
+      "n": 1093,
+      "constructor": "RACERg50",
+      "hilos": 1,
+      "iter_totales": 960,
+      "iter_por_hilo": 960,
+      "tiempo_med_s": 7.9141,
+      "tiempos_s": [
+        7.9476,
+        7.9141,
+        7.8696
+      ],
+      "it_s_total": 121.3,
+      "coste_check": 113136.0,
+      "acept_check": 736
+    },
+    {
+      "instancia": "XL-n1094-k157",
+      "n": 1093,
+      "constructor": "RACERg50",
+      "hilos": 8,
+      "iter_totales": 960,
+      "iter_por_hilo": 120,
+      "tiempo_med_s": 1.8881,
+      "tiempos_s": [
+        1.8881,
+        1.8604,
+        1.8917
+      ],
+      "it_s_total": 508.5,
+      "coste_check": 113187.0,
+      "acept_check": 743
+    },
+    {
+      "instancia": "XL-n1094-k157",
+      "n": 1093,
+      "constructor": "RACERg50",
+      "hilos": 16,
+      "iter_totales": 960,
+      "iter_por_hilo": 60,
+      "tiempo_med_s": 1.3569,
+      "tiempos_s": [
+        1.3569,
+        1.3003,
+        1.5213
+      ],
+      "it_s_total": 707.5,
+      "coste_check": 113381.0,
+      "acept_check": 730
+    },
+    {
+      "instancia": "XL-n1701-k562",
+      "n": 1700,
+      "constructor": "RACERg50",
+      "hilos": 1,
+      "iter_totales": 160,
+      "iter_por_hilo": 160,
+      "tiempo_med_s": 5.6075,
+      "tiempos_s": [
+        5.6075,
+        5.6038,
+        5.6673
+      ],
+      "it_s_total": 28.5,
+      "coste_check": 543264.0,
+      "acept_check": 102
+    },
+    {
+      "instancia": "XL-n1701-k562",
+      "n": 1700,
+      "constructor": "RACERg50",
+      "hilos": 8,
+      "iter_totales": 160,
+      "iter_por_hilo": 20,
+      "tiempo_med_s": 1.2393,
+      "tiempos_s": [
+        1.2409,
+        1.2141,
+        1.2393
+      ],
+      "it_s_total": 129.1,
+      "coste_check": 547772.0,
+      "acept_check": 95
+    },
+    {
+      "instancia": "XL-n1701-k562",
+      "n": 1700,
+      "constructor": "RACERg50",
+      "hilos": 16,
+      "iter_totales": 160,
+      "iter_por_hilo": 10,
+      "tiempo_med_s": 1.0882,
+      "tiempos_s": [
+        1.1505,
+        1.0882,
+        1.0597
+      ],
+      "it_s_total": 147.0,
+      "coste_check": 547972.0,
+      "acept_check": 95
+    },
+    {
+      "instancia": "XL-n1981-k13",
+      "n": 1980,
+      "constructor": "RACERg50",
+      "hilos": 1,
+      "iter_totales": 64,
+      "iter_por_hilo": 64,
+      "tiempo_med_s": 9.2315,
+      "tiempos_s": [
+        9.2315,
+        9.2343,
+        9.0827
+      ],
+      "it_s_total": 6.9,
+      "coste_check": 34801.0,
+      "acept_check": 56
+    },
+    {
+      "instancia": "XL-n1981-k13",
+      "n": 1980,
+      "constructor": "RACERg50",
+      "hilos": 8,
+      "iter_totales": 64,
+      "iter_por_hilo": 8,
+      "tiempo_med_s": 2.028,
+      "tiempos_s": [
+        2.028,
+        2.3069,
+        1.9178
+      ],
+      "it_s_total": 31.6,
+      "coste_check": 34839.0,
+      "acept_check": 53
+    },
+    {
+      "instancia": "XL-n1981-k13",
+      "n": 1980,
+      "constructor": "RACERg50",
+      "hilos": 16,
+      "iter_totales": 64,
+      "iter_por_hilo": 4,
+      "tiempo_med_s": 1.3461,
+      "tiempos_s": [
+        1.3461,
+        1.2798,
+        1.3907
+      ],
+      "it_s_total": 47.5,
+      "coste_check": 34863.0,
+      "acept_check": 55
+    }
+  ],
+  "ils_debil": [
+    {
+      "instancia": "X-n1001-k43",
+      "hilos": 1,
+      "iter_por_hilo": 160,
+      "iter_totales": 160,
+      "tiempo_med_s": 2.3202,
+      "tiempos_s": [
+        2.3202,
+        2.3576,
+        2.2776
+      ],
+      "it_s_total": 69.0,
+      "it_s_por_hilo": 69.0,
+      "coste_check": 74451.0
+    },
+    {
+      "instancia": "X-n1001-k43",
+      "hilos": 8,
+      "iter_por_hilo": 160,
+      "iter_totales": 1280,
+      "tiempo_med_s": 2.7024,
+      "tiempos_s": [
+        2.704,
+        2.5386,
+        2.7024
+      ],
+      "it_s_total": 473.7,
+      "it_s_por_hilo": 59.2,
+      "coste_check": 74451.0
+    },
+    {
+      "instancia": "X-n1001-k43",
+      "hilos": 16,
+      "iter_por_hilo": 160,
+      "iter_totales": 2560,
+      "tiempo_med_s": 3.7503,
+      "tiempos_s": [
+        3.6147,
+        4.5166,
+        3.7503
+      ],
+      "it_s_total": 682.6,
+      "it_s_por_hilo": 42.7,
+      "coste_check": 74451.0
+    }
+  ]
+}

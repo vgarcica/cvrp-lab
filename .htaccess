@@ -1,0 +1,3 @@
+# cvrp-lab es un proyecto de linea de ordenes: no se sirve por HTTP.
+Order allow,deny
+Deny from all

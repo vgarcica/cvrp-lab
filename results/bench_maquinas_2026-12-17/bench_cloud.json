@@ -1,0 +1,304 @@
+{
+  "etiqueta": "cloud",
+  "fecha": "2026-12-17T14:49:01",
+  "hardware": {
+    "sistema": "Linux-7.0.0-48-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "maquina": "x86_64",
+    "procesador": "x86_64",
+    "cpu_logicos": 32,
+    "cpu_fisicos": 16,
+    "ram_gb": 89.8,
+    "cpu_modelo": "AMD Ryzen 9 9955HX 16-Core Processor"
+  },
+  "entorno": {
+    "cvrplab": "0.9.0.dev0",
+    "git_commit": "815934b",
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "numba": "0.68.1",
+    "plataforma": "Linux-7.0.0-48-generic-x86_64-with-glibc2.39",
+    "procesador": "x86_64",
+    "cpu_count": 32,
+    "hilos_numba": 1,
+    "capa_hilos": "omp",
+    "fecha": "2026-12-17T14:49:01",
+    "rivales": "# Rivales compilados el 2026-12-16T15:23:42+00:00 en Linux 7.0.0-48-generic x86_64\n# g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 | cmake version 3.28.3 | javac 25.0.2\nacco93/cobra 58513f3d4ddda98815a3899b43111c2025fde14a\nacco93/filo 0fe9474c0030c7ce7a461ed316fef77702468c5e\nacco93/filo2 17b8f844b4779832d673b59d6ba28aedee1cba52\nvidalt/HGS-CVRP 1a927955cd2861a29d978f0d359d6e647db9319c\nvinymax10/AILS-CVRP e631331c76f001e652af9895e27f0fd8da8698c0\n",
+    "config": {
+      "D_FLOAT32": true,
+      "GRANULAR_DESDE": 2000,
+      "VND_GRANULAR_K": 20,
+      "VNDI_GRANULAR_K": 30,
+      "VND_MODO": "best_of_two",
+      "ILS_GRANULAR_DESDE": 400,
+      "ILS_KREC_DESDE": 1000
+    }
+  },
+  "hilos": [
+    1,
+    8
+  ],
+  "reps": 3,
+  "racer": [
+    {
+      "instancia": "X-n1001-k43",
+      "constructor": "RACER",
+      "hilos": 1,
+      "hilos_numba": 1,
+      "tiempo_med_s": 0.2321,
+      "tiempos_s": [
+        0.2321,
+        0.2387,
+        0.2314
+      ],
+      "coste_check": 76438.0,
+      "evals": 27789
+    },
+    {
+      "instancia": "X-n1001-k43",
+      "constructor": "RACER",
+      "hilos": 8,
+      "hilos_numba": 8,
+      "tiempo_med_s": 0.0871,
+      "tiempos_s": [
+        0.096,
+        0.0871,
+        0.0867
+      ],
+      "coste_check": 76438.0,
+      "evals": 27789
+    },
+    {
+      "instancia": "Leuven1",
+      "constructor": "RACERg50",
+      "hilos": 1,
+      "hilos_numba": 1,
+      "tiempo_med_s": 1.1096,
+      "tiempos_s": [
+        1.1096,
+        1.0674,
+        1.1402
+      ],
+      "coste_check": 199316.0,
+      "evals": 177599
+    },
+    {
+      "instancia": "Leuven1",
+      "constructor": "RACERg50",
+      "hilos": 8,
+      "hilos_numba": 8,
+      "tiempo_med_s": 0.3031,
+      "tiempos_s": [
+        0.3031,
+        0.3107,
+        0.296
+      ],
+      "coste_check": 199316.0,
+      "evals": 177599
+    }
+  ],
+  "ils_fuerte": [
+    {
+      "instancia": "X-n502-k39",
+      "n": 501,
+      "constructor": "RACER",
+      "hilos": 1,
+      "iter_totales": 3200,
+      "iter_por_hilo": 3200,
+      "tiempo_med_s": 3.0392,
+      "tiempos_s": [
+        3.0227,
+        3.0392,
+        3.0453
+      ],
+      "it_s_total": 1052.9,
+      "coste_check": 69333.0,
+      "acept_check": 2822
+    },
+    {
+      "instancia": "X-n502-k39",
+      "n": 501,
+      "constructor": "RACER",
+      "hilos": 8,
+      "iter_totales": 3200,
+      "iter_por_hilo": 400,
+      "tiempo_med_s": 0.4334,
+      "tiempos_s": [
+        0.438,
+        0.4306,
+        0.4334
+      ],
+      "it_s_total": 7382.7,
+      "coste_check": 69441.0,
+      "acept_check": 2852
+    },
+    {
+      "instancia": "X-n1001-k43",
+      "n": 1000,
+      "constructor": "RACER",
+      "hilos": 1,
+      "iter_totales": 640,
+      "iter_por_hilo": 640,
+      "tiempo_med_s": 3.5346,
+      "tiempos_s": [
+        3.5346,
+        3.5334,
+        3.5757
+      ],
+      "it_s_total": 181.1,
+      "coste_check": 74140.0,
+      "acept_check": 400
+    },
+    {
+      "instancia": "X-n1001-k43",
+      "n": 1000,
+      "constructor": "RACER",
+      "hilos": 8,
+      "iter_totales": 640,
+      "iter_por_hilo": 80,
+      "tiempo_med_s": 0.5476,
+      "tiempos_s": [
+        0.5476,
+        0.549,
+        0.5476
+      ],
+      "it_s_total": 1168.7,
+      "coste_check": 74518.0,
+      "acept_check": 482
+    },
+    {
+      "instancia": "XL-n1094-k157",
+      "n": 1093,
+      "constructor": "RACERg50",
+      "hilos": 1,
+      "iter_totales": 960,
+      "iter_por_hilo": 960,
+      "tiempo_med_s": 3.2057,
+      "tiempos_s": [
+        3.2057,
+        3.2088,
+        3.2036
+      ],
+      "it_s_total": 299.5,
+      "coste_check": 113136.0,
+      "acept_check": 736
+    },
+    {
+      "instancia": "XL-n1094-k157",
+      "n": 1093,
+      "constructor": "RACERg50",
+      "hilos": 8,
+      "iter_totales": 960,
+      "iter_por_hilo": 120,
+      "tiempo_med_s": 0.7265,
+      "tiempos_s": [
+        0.7246,
+        0.7286,
+        0.7265
+      ],
+      "it_s_total": 1321.4,
+      "coste_check": 113187.0,
+      "acept_check": 743
+    },
+    {
+      "instancia": "XL-n1701-k562",
+      "n": 1700,
+      "constructor": "RACERg50",
+      "hilos": 1,
+      "iter_totales": 160,
+      "iter_por_hilo": 160,
+      "tiempo_med_s": 2.3579,
+      "tiempos_s": [
+        2.4009,
+        2.3579,
+        2.3574
+      ],
+      "it_s_total": 67.9,
+      "coste_check": 543264.0,
+      "acept_check": 102
+    },
+    {
+      "instancia": "XL-n1701-k562",
+      "n": 1700,
+      "constructor": "RACERg50",
+      "hilos": 8,
+      "iter_totales": 160,
+      "iter_por_hilo": 20,
+      "tiempo_med_s": 0.4856,
+      "tiempos_s": [
+        0.4953,
+        0.4806,
+        0.4856
+      ],
+      "it_s_total": 329.5,
+      "coste_check": 547772.0,
+      "acept_check": 95
+    },
+    {
+      "instancia": "XL-n1981-k13",
+      "n": 1980,
+      "constructor": "RACERg50",
+      "hilos": 1,
+      "iter_totales": 64,
+      "iter_por_hilo": 64,
+      "tiempo_med_s": 4.4812,
+      "tiempos_s": [
+        4.4812,
+        4.481,
+        4.5015
+      ],
+      "it_s_total": 14.3,
+      "coste_check": 34801.0,
+      "acept_check": 56
+    },
+    {
+      "instancia": "XL-n1981-k13",
+      "n": 1980,
+      "constructor": "RACERg50",
+      "hilos": 8,
+      "iter_totales": 64,
+      "iter_por_hilo": 8,
+      "tiempo_med_s": 1.1111,
+      "tiempos_s": [
+        1.1143,
+        1.1111,
+        1.1066
+      ],
+      "it_s_total": 57.6,
+      "coste_check": 34839.0,
+      "acept_check": 53
+    }
+  ],
+  "ils_debil": [
+    {
+      "instancia": "X-n1001-k43",
+      "hilos": 1,
+      "iter_por_hilo": 160,
+      "iter_totales": 160,
+      "tiempo_med_s": 0.9478,
+      "tiempos_s": [
+        0.9485,
+        0.9478,
+        0.9465
+      ],
+      "it_s_total": 168.8,
+      "it_s_por_hilo": 168.8,
+      "coste_check": 74451.0
+    },
+    {
+      "instancia": "X-n1001-k43",
+      "hilos": 8,
+      "iter_por_hilo": 160,
+      "iter_totales": 1280,
+      "tiempo_med_s": 1.0703,
+      "tiempos_s": [
+        1.0466,
+        1.0703,
+        1.0744
+      ],
+      "it_s_total": 1195.9,
+      "it_s_por_hilo": 149.5,
+      "coste_check": 74451.0
+    }
+  ]
+}

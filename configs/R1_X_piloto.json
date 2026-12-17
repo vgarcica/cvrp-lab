@@ -1,5 +1,5 @@
 {
-  "_comentario": "Piloto y línea base honesta: 20 X (1 de cada 5 ordenadas por n), 7 métodos, 5 semillas, un hilo por ejecución, T = 0,6·n s (un cuarto de DIMACS). Decide qué rivales siguen y la tesis del artículo 2. ~46 h de CPU: con 6 en paralelo, ~8 h (una noche).",
+  "_comentario": "Piloto y línea base honesta: 20 X (1 de cada 5 ordenadas por n), 7 métodos, 5 semillas, un hilo por ejecución, T = 0,6·n s (un cuarto de DIMACS). Decide qué rivales siguen y la tesis del artículo 2. ~46 h de CPU: en este contenedor (cuota 8 CPU) con paralelo 8 y núcleos [0..7], ~5,9 h de pared (una noche).",
   "instancias": [
     "X-n101-k25",
     "X-n125-k30",
@@ -35,5 +35,7 @@
   "tiempo": {
     "s_100": 60
   },
-  "hilos": 1
+  "hilos": 1,
+  "paralelo": 8,
+  "nucleos": [0, 1, 2, 3, 4, 5, 6, 7]
 }

@@ -1,9 +1,10 @@
 {
-  "_comentario": "Prueba de humo (minutos): todos los métodos en 2 instancias pequeñas, 2 semillas, 10 s. Comprueba la instalación de los rivales y la cadena trabajo -> JSON -> CSV. No es un resultado.",
+  "_comentario": "Prueba de humo: todos los métodos en 2 instancias pequeñas, 2 semillas, 10 s, 1 hilo por ejecución. Comprueba la instalación de los rivales y la cadena trabajo -> JSON -> CSV. No es un resultado. En este contenedor: cuota cgroup de 8 CPU -> paralelo 8, un trabajo por núcleo físico (0-7).",
   "instancias": ["X-n101-k25", "X-n106-k14"],
   "metodos": ["RACER+EP-ILS-RVNDi", "HGS-CVRP", "FILO", "FILO2", "AILS-II", "PyVRP-ILS", "PyVRP-HGS"],
   "semillas": 2,
   "tiempo": {"tiempo_s": 10},
-  "paralelo": 2,
+  "paralelo": 8,
+  "nucleos": [0, 1, 2, 3, 4, 5, 6, 7],
   "hilos": 1
 }

@@ -79,6 +79,24 @@ def test_trabajos_y_conjuntos(tmp_path):
     assert len({campana.id_trabajo(t) for t in ts}) == len(ts)
 
 
+def test_variantes_en_campana(tmp_path):
+    cfg = tmp_path / "c.json"
+    variante = {"nombre": "V_ILS_SISR", "metodo": "RACER+EP-ILS-RVNDi",
+                "mejora": {"ils_kw": {"orden_vnd": [-1] * 12}}}
+    cfg.write_text(json.dumps(dict(instancias=["X-n101-k25"], semillas=2,
+                                   metodos=["RACER", variante], tiempo={"tiempo_s": 5}, paralelo=1)),
+                   encoding="utf-8")
+    c = campana.leer_config(str(cfg), DATOS)
+    ts = campana.trabajos(c, DATOS)
+    assert len(ts) == 3                                  # RACER (determinista) + variante × 2 semillas
+    t = [x for x in ts if x["metodo"] == "V_ILS_SISR"][0]
+    assert t["metodo_base"] == "RACER+EP-ILS-RVNDi"
+    assert t["mejora_extra"] == {"ils_kw": {"orden_vnd": [-1] * 12}}
+    assert "V_ILS_SISR" in campana.id_trabajo(t)
+    with pytest.raises(ValueError):
+        campana._metodos({"metodos": ["RACER", {"nombre": "RACER", "metodo": "RACER"}]})
+
+
 def test_agregar(tmp_path):
     d = tmp_path / "R"
     (d / "trabajos").mkdir(parents=True)
@@ -92,3 +110,16 @@ def test_agregar(tmp_path):
     assert len(df) == 4 and os.path.exists(d / "resumen.csv") and os.path.exists(d / "trazas.csv")
     g = df.groupby("Método")["Gap (mín. coste)"].mean()
     assert g["A"] == pytest.approx(1.5) and g["B"] == pytest.approx(2.5)
+
+
+def test_nucleos_sin_hermanos():
+    log, nf = os.cpu_count() or 1, campana.nucleos_fisicos()
+    if log <= nf:
+        pytest.skip("sin SMT")
+    h = sorted(campana._hermanos(0) - {0})
+    if not h:
+        pytest.skip("topología no legible")
+    with pytest.raises(ValueError):
+        campana._nucleos([0, h[0]], 2)
+    otro = next(k for k in range(log) if k not in campana._hermanos(0))
+    assert campana._nucleos([0, otro], 2) == [0, otro]

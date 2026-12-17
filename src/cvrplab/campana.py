@@ -15,6 +15,9 @@ Configuración (JSON en configs/):
   tiempo: {"regla": "dimacs"} (n·240/100 s) | {"s_100": 60} | {"tiempo_s": 600} | {"s_100": 60, "max_s": 3600},
   paralelo (trabajos simultáneos; por defecto núcleos físicos − 2), nucleos ("auto" | lista | null),
   hilos (hilos numba del método propio, 1 por defecto), mejora, rcw, objetivo.
+  Cada entrada de `metodos` es un nombre o una variante con parámetros propios:
+    {"nombre": "Etiqueta", "metodo": "RACER+EP-ILS-RVNDi", "mejora": {"rvnd_fijos": 0}}
+  (`mejora` de la variante se fusiona sobre la `mejora` de la campaña; útil para ablaciones).
 """
 import glob
 import json
@@ -97,19 +100,40 @@ def leer_config(ruta, data_dir):
     return c
 
 
+def _metodos(c):
+    """Normaliza c["metodos"]: cadenas o variantes dict(nombre, metodo, mejora)."""
+    from .resolver import analizar_metodo
+    out, vistos = [], set()
+    for m in c.get("metodos", []):
+        if isinstance(m, dict):
+            if "metodo" not in m:
+                raise ValueError(f"Variante sin 'metodo': {m!r}")
+            base = analizar_metodo(m["metodo"])["nombre"]
+            nombre = str(m.get("nombre") or base)
+            extra = dict(m.get("mejora") or {})
+        else:
+            base = analizar_metodo(m)["nombre"]
+            nombre, extra = base, {}
+        if nombre in vistos:
+            raise ValueError(f"Método o variante duplicado en la campaña: {nombre!r}")
+        vistos.add(nombre)
+        out.append(dict(nombre=nombre, metodo=base, mejora=extra))
+    return out
+
+
 def trabajos(c, data_dir):
     """Lista de trabajos (dict) en el orden de ejecución: semilla por fuera, y dentro instancias de mayor a
     menor n con los métodos intercalados (la deriva de la máquina y la carga se reparten entre métodos)."""
-    from .resolver import analizar_metodo, es_determinista
+    from .resolver import es_determinista
     out = []
     for s in c["semillas"]:
         for inst in sorted(c["instancias"], key=lambda x: -_n_de(x, data_dir)):
             n = _n_de(inst, data_dir)
-            for m in c["metodos"]:
-                m = analizar_metodo(m)["nombre"]
-                if s != c["semillas"][0] and es_determinista(m):
+            for mv in _metodos(c):
+                if s != c["semillas"][0] and es_determinista(mv["metodo"]):
                     continue
-                out.append(dict(instancia=inst, n=n, metodo=m, semilla=int(s), limite=limite(n, c["tiempo"])))
+                out.append(dict(instancia=inst, n=n, metodo=mv["nombre"], metodo_base=mv["metodo"],
+                                mejora_extra=mv["mejora"], semilla=int(s), limite=limite(n, c["tiempo"])))
     return out
 
 
@@ -123,7 +147,7 @@ def estimar(c, data_dir):
     cpu = sum(t["limite"] for t in ts) / 3600
     p = int(c["paralelo"])
     return dict(trabajos=len(ts), horas_cpu=cpu, horas_pared=cpu / p * 1.03, paralelo=p,
-                instancias=len(c["instancias"]), metodos=len(c["metodos"]), semillas=len(c["semillas"]))
+                instancias=len(c["instancias"]), metodos=len(_metodos(c)), semillas=len(c["semillas"]))
 
 
 # ----------------------------------------------------------------------------- un trabajo (proceso hijo)
@@ -134,8 +158,9 @@ def ejecutar_trabajo(t, c, data_dir, carpeta):
     from .banco import calentar_metodos, entorno, instancia, rcw_para
     from .resolver import MEJORA_DEFECTO, analizar_metodo, resolver
     cfg.configurar(hilos=int(c.get("hilos") or 1), data_dir=data_dir, float32=c.get("float32"))
-    mejora = dict(MEJORA_DEFECTO, procesos_pyvrp=1, procesos_rivales=1, **(c.get("mejora") or {}))
-    m = t["metodo"]
+    mejora = dict(MEJORA_DEFECTO, procesos_pyvrp=1, procesos_rivales=1,
+                  **(c.get("mejora") or {}), **(t.get("mejora_extra") or {}))
+    m = t.get("metodo_base") or t["metodo"]
     a = analizar_metodo(m)
     I = instancia(t["instancia"])                        # lectura fuera del tiempo
     rcw = c.get("rcw")
@@ -273,21 +298,23 @@ def precalentar(c, data_dir, instancias):
     from .resolver import MEJORA_DEFECTO, analizar_metodo, necesita_tiempo, resolver
     cfg.configurar(hilos=int(c.get("hilos") or 1), data_dir=data_dir, float32=c.get("float32"))
     mejora = dict(MEJORA_DEFECTO, procesos_pyvrp=1, procesos_rivales=1, **(c.get("mejora") or {}))
-    propios = [m for m in c["metodos"] if not analizar_metodo(m)["rival"]]
+    propios = [mv for mv in _metodos(c) if not analizar_metodo(mv["metodo"])["rival"]]
     rcw = c.get("rcw")
-    calentar_metodos(propios, rcw, mejora)              # compila EP, VND e ILS (repite hasta que el ILS itera)
+    calentar_metodos([mv["metodo"] for mv in propios], rcw, mejora)   # compila EP, VND e ILS (repite hasta que el ILS itera)
     for nm in instancias:
         I = instancia(nm)
-        for m in propios:
+        for mv in propios:
+            m = mv["metodo"]
             if analizar_metodo(m)["mejora"] == "PyVRP-ILS":
                 continue
             resolver(m, I, 0, tiempo=2.0 if necesita_tiempo(m) else None, objetivo=c["objetivo"],
-                     rcw=rcw_para(I, rcw) if m.startswith("RCW") else rcw, mejora=mejora)
+                     rcw=rcw_para(I, rcw) if m.startswith("RCW") else rcw,
+                     mejora=dict(mejora, **mv["mejora"]))
 
 
 def _precalentar_en_proceso(ruta_config, c, salida, data_dir, verbose):
     from .resolver import analizar_metodo
-    if not any(not analizar_metodo(m)["rival"] for m in c["metodos"]):
+    if not any(not analizar_metodo(mv["metodo"])["rival"] for mv in _metodos(c)):
         return
     sel = instancias_precalentamiento(c, data_dir)
     if verbose:
@@ -317,7 +344,41 @@ def _nucleos(nucleos, p):
     nucleos = list(nucleos)
     if len(nucleos) < p:
         raise ValueError(f"paralelo={p} pero sólo {len(nucleos)} núcleos en 'nucleos'")
-    return nucleos[:p]
+    nucleos = nucleos[:p]
+    for i, a in enumerate(nucleos):
+        for b in nucleos[i + 1:]:
+            if b in _hermanos(a):
+                raise ValueError(f"núcleos {a} y {b} son hilos hermanos (SMT): usar un núcleo físico por trabajo")
+    return nucleos
+
+
+def _parse_lista_cpu(txt):
+    """'0,16' o '0-1' -> {0, 16} / {0, 1}."""
+    out = set()
+    for parte in txt.replace("\n", "").split(","):
+        parte = parte.strip()
+        if not parte:
+            continue
+        if "-" in parte:
+            a, b = parte.split("-", 1)
+            out.update(range(int(a), int(b) + 1))
+        else:
+            out.add(int(parte))
+    return out
+
+
+def _hermanos(cpu):
+    """Hilos lógicos hermanos (SMT) de `cpu`, incluido él mismo; {cpu} si no hay SMT o no se puede leer."""
+    try:
+        ruta = f"/sys/devices/system/cpu/cpu{int(cpu)}/topology/thread_siblings_list"
+        with open(ruta, encoding="utf-8") as fh:
+            return _parse_lista_cpu(fh.read())
+    except Exception:
+        log = os.cpu_count() or 1
+        nf = nucleos_fisicos()
+        if log == 2 * nf:
+            return {cpu, cpu + nf if cpu < nf else cpu - nf}
+        return {cpu}
 
 
 # ----------------------------------------------------------------------------- agregación

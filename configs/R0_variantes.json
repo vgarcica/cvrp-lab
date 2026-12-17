@@ -1,0 +1,18 @@
+{
+  "_comentario": "Ablación R0 (prueba de humo, no resultado del artículo): variantes del método propio vistas hasta el 17-12-2026, mismas 2 instancias X, 5 semillas, 10 s, 1 hilo, 8 en paralelo (cuota cgroup=8 CPU). Original = comportamiento del artículo 1 (rvnd_fijos=0); Actual = parche 02 (rvnd_fijos=2 en las VND completas, ILS con rvnd_fijos=0).",
+  "instancias": ["X-n101-k25", "X-n106-k14"],
+  "metodos": [
+    {"nombre": "Original (rvnd_fijos=0)", "metodo": "RACER+EP-ILS-RVNDi", "mejora": {"rvnd_fijos": 0}},
+    {"nombre": "Actual (rvnd_fijos=2)", "metodo": "RACER+EP-ILS-RVNDi", "mejora": {}},
+    {"nombre": "ILS rvnd_fijos=2", "metodo": "RACER+EP-ILS-RVNDi", "mejora": {"ils_kw": {"rvnd_fijos": 2}}},
+    {"nombre": "ILS intra-ruta", "metodo": "RACER+EP-ILS-RVNDi", "mejora": {"ils_kw": {"orden_vnd": [2, 0, 8, 1, 10]}}},
+    {"nombre": "ILS SISR puro", "metodo": "RACER+EP-ILS-RVNDi", "mejora": {"ils_kw": {"orden_vnd": [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]}}},
+    {"nombre": "ILS vnd_sel=1.0", "metodo": "RACER+EP-ILS-RVNDi", "mejora": {"ils_kw": {"vnd_sel": 1.0}}},
+    {"nombre": "ILS k_rec2=20", "metodo": "RACER+EP-ILS-RVNDi", "mejora": {"ils_kw": {"k_rec2": 20}}}
+  ],
+  "semillas": 5,
+  "tiempo": {"tiempo_s": 10},
+  "paralelo": 8,
+  "nucleos": [0, 1, 2, 3, 4, 5, 6, 7],
+  "hilos": 1
+}

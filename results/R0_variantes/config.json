@@ -1,0 +1,110 @@
+{
+ "instancias": [
+  "X-n101-k25",
+  "X-n106-k14"
+ ],
+ "metodos": [
+  {
+   "nombre": "Original (rvnd_fijos=0)",
+   "metodo": "RACER+EP-ILS-RVNDi",
+   "mejora": {
+    "rvnd_fijos": 0
+   }
+  },
+  {
+   "nombre": "Actual (rvnd_fijos=2)",
+   "metodo": "RACER+EP-ILS-RVNDi",
+   "mejora": {}
+  },
+  {
+   "nombre": "ILS rvnd_fijos=2",
+   "metodo": "RACER+EP-ILS-RVNDi",
+   "mejora": {
+    "ils_kw": {
+     "rvnd_fijos": 2
+    }
+   }
+  },
+  {
+   "nombre": "ILS intra-ruta",
+   "metodo": "RACER+EP-ILS-RVNDi",
+   "mejora": {
+    "ils_kw": {
+     "orden_vnd": [
+      2,
+      0,
+      8,
+      1,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "ILS SISR puro",
+   "metodo": "RACER+EP-ILS-RVNDi",
+   "mejora": {
+    "ils_kw": {
+     "orden_vnd": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+     ]
+    }
+   }
+  },
+  {
+   "nombre": "ILS vnd_sel=1.0",
+   "metodo": "RACER+EP-ILS-RVNDi",
+   "mejora": {
+    "ils_kw": {
+     "vnd_sel": 1.0
+    }
+   }
+  },
+  {
+   "nombre": "ILS k_rec2=20",
+   "metodo": "RACER+EP-ILS-RVNDi",
+   "mejora": {
+    "ils_kw": {
+     "k_rec2": 20
+    }
+   }
+  }
+ ],
+ "semillas": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "tiempo": {
+  "tiempo_s": 10
+ },
+ "paralelo": 8,
+ "nucleos": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "hilos": 1,
+ "nombre": "R0_variantes",
+ "objetivo": "coste",
+ "mejora": {},
+ "rcw": null
+}

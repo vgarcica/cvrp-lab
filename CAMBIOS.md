@@ -1,5 +1,28 @@
 # Cambios
 
+## 17‑12‑2026 · protocolo HPC movido a `docs/` del contenedor y guarda de hilos hermanos
+- `cvrp-lab/docs/PROTOCOLO_LABORATORIO_HPC.md` → `docs/PROTOCOLO_LABORATORIO_HPC.md` (raíz del contenedor, sirve
+  a todos los laboratorios); nuevo índice `docs/README.md`; rutas internas y enlaces de `cvrp-lab` actualizados.
+- `campana._nucleos`: valida que una lista explícita de `nucleos` no repita hilos hermanos SMT (`ValueError`) y
+  `campana._hermanos`/`_parse_lista_cpu` leen `thread_siblings_list` de sysfs (con reserva SMT2). Test nuevo en
+  `tests/test_rivales.py` (65 tests).
+- Paquete de restauración previo: `restore/docs/20261217T121517Z_docs_PROTOCOLO_HPC_pre_modify.tar.gz`.
+
+## 17‑12‑2026 · variantes en campaña, R0 y protocolo HPC
+- `campana._metodos`: las entradas de `metodos` pueden ser cadenas o variantes
+  `{"nombre", "metodo", "mejora"}`; el planificador las intercala en la misma campaña y `ejecutar_trabajo` fusiona
+  la `mejora` de la variante sobre la de la campaña. Test nuevo en `tests/test_rivales.py` (64 tests en total).
+- `configs/R0_humo.json`: `paralelo: 8` y `nucleos: [0..7]` (cuota cgroup = 8 CPU); `configs/R0_variantes.json`:
+  ablación de 7 variantes del método propio (original, actual, ILS `rvnd_fijos=2`, intra‑ruta, SISR puro,
+  `vnd_sel=1.0`, `k_rec2=20`), 2 X, 5 semillas, 10 s, 1 hilo.
+- `results/R0_humo` rehecha (28 ejecuciones) y `results/R0_variantes` creada (70 ejecuciones), con
+  `resumen_ampliado.csv` / `comparativa*.csv` derivados de los CSV de `campana.agregar`.
+- `docs/PROTOCOLO_LABORATORIO_HPC.md` (hoy en `../docs/`): hardware y límites cgroup medidos, evidencia de `bench`, reparto de CPU,
+  protocolo de campañas, checklist, ficha de máquina para el artículo y errores frecuentes. Enlazado desde
+  `README.md`, `docs/PROTOCOLO_EXPERIMENTAL.md`, `docs/HOJA_DE_RUTA.md` y `results/README.md`.
+- Paquete de restauración previo: `restore/cvrp-lab/20261217T110130Z_cvrp-lab_R0_variantes_pre_modify.tar.gz`
+  (+ `.sha256`). No se modificó el núcleo del algoritmo.
+
 ## Parche 02 · 16‑12‑2026 · fase 0
 - **T1 plazos.** `vnd_fast(..., plazo=)` y `_vi_core(..., plazo=)` se cortan al vencer (comprobación antes de cada
   operador). `rre_ep_vnd` pasa el plazo vigente a sus VND completas. La VNDi inicial de cada cadena del ILS recibe

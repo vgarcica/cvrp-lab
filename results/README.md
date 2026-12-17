@@ -11,6 +11,9 @@ Una carpeta por campaña (`configs/<nombre>.json` → `results/<nombre>/`):
 | `trazas.csv` | mejor coste a lo largo del tiempo |
 | `resumen.csv` | por método: gap medio, gap en el límite, gap del mejor, tiempo, ejecuciones excedidas |
 | `errores.log` | trabajos fallidos (se relanzan al volver a ejecutar la campaña) |
+| `resumen_ampliado.csv`, `comparativa*.csv` | agregados derivados con script (mediana, desviación, iteraciones ILS, comparación pareada de variantes) |
 
 `python scripts/campana.py configs/<nombre>.json --agregar` rehace los CSV desde los JSON con las BKS vigentes en
-`instances/`. Tablas y figuras del artículo: con scripts sobre estos CSV (por escribir: `scripts/tablas_articulo2.py`).
+`instances/`. En `config.json`, cada entrada de `metodos` puede ser un nombre o una variante con `mejora` propia
+(`{"nombre", "metodo", "mejora"}`; ver `configs/R0_variantes.json`). Tablas y figuras del artículo: con scripts
+sobre estos CSV (por escribir: `scripts/tablas_articulo2.py`).

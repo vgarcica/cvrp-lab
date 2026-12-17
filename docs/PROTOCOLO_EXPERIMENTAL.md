@@ -12,6 +12,11 @@ la fecha y el motivo en `docs/HOJA_DE_RUTA.md` (decisiones).
 - Durante una campaña: equipo enchufado, plan de energía de alto rendimiento, sin suspensión, **sin usar el
   ordenador** y **sin tocar el código** (cambia lo que se mide e invalida la caché de numba).
 - WSL2: dar memoria suficiente en `%UserProfile%\.wslconfig` (`memory=`), p. ej. el 75 % de la RAM.
+- **Contenedor MAXSIM (medido el 17‑12‑2026)**: una CPU AMD Ryzen 9 9955HX (16 núcleos físicos, 32 hilos) con
+  cuota cgroup de **8 CPU** y **8 GiB de RAM**. En este contenedor no se usa el valor por defecto del planificador
+  (`núcleos físicos − 2` = 14 excede la cuota): `paralelo: 8`, `nucleos: [0..7]`, un trabajo por núcleo físico.
+  Detalles, evidencia de estabilidad y ficha de máquina para el artículo en
+  `../../docs/PROTOCOLO_LABORATORIO_HPC.md` (protocolo del laboratorio, transversal del contenedor).
 
 ## 2. Un hilo por ejecución, varias a la vez
 - La literatura (HGS-CVRP, FILO, FILO2, AILS-II, Queiroga et al. 2026) compara **ejecuciones de un hilo**. Es la
@@ -22,7 +27,8 @@ la fecha y el motivo en `docs/HOJA_DE_RUTA.md` (decisiones).
 - Todas las ejecuciones simultáneas comparten caché L3 y memoria: el orden de los trabajos intercala métodos
   (semilla por fuera; instancias de mayor a menor; métodos alternos) para que esa carga se reparta por igual.
 - **Comparación secundaria (opcional)**: nuestro método con 16 hilos frente a la mejor de 16 ejecuciones de cada
-  rival, a igual tiempo de pared (lo que se hizo con PyVRP en el artículo 1). Va aparte y no sustituye a la principal.
+  rival, a igual tiempo de pared (lo que se hizo con PyVRP en el artículo 1). En un contenedor de 8 CPU se hace con
+  **8 hilos frente a la mejor de 8** y se declara así. Va aparte y no sustituye a la principal.
 
 ## 3. Presupuesto de tiempo
 - Mismo límite T para todos. Cada rival lo recibe con su propio criterio de parada (detalles en

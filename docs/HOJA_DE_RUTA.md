@@ -4,7 +4,7 @@ Registro vivo: estado, pendientes con fecha y decisiones. Lo más reciente arrib
 artículo 1 (versiones, experimentos D/F, decisiones) está en
 `docs/envios/articulo1_racer/historico/HOJA_DE_RUTA_racer-cvrp.md` (privado).
 
-## Estado (16‑12‑2026)
+## Estado (17‑12‑2026)
 
 | Artículo | Estado |
 |---|---|
@@ -30,6 +30,29 @@ artículo 1 (versiones, experimentos D/F, decisiones) está en
 | 10 | Artículo 1: experimento opcional de Paessens como arranque en XL (pregunta probable de revisor, ~2 h) | — | si hay hueco antes de la revisión |
 
 ## Decisiones
+
+**17‑12‑2026 · Comparativa portátil vs cloud y R1 preparada**
+- `bench_cloud.json` y `bench_laptop.json` guardados en `results/bench_maquinas_2026-12-17/`; comparativa en
+  `../../docs/CVRP_benchmarks.md` (máquinas, constructor RACER, escalado del ILS, throughput de campaña).
+- `configs/R1_X_piloto.json`: añadidos `paralelo: 8` y `nucleos: [0..7]` (cuota cgroup de 8 CPU del contenedor;
+  sin ellos se habría lanzado con el valor por defecto 14). Estimación: 700 trabajos, 46,0 h CPU, ≈5,9 h de pared
+  con 8 en paralelo (+ precalentamiento).
+- Preflight de CPU 14:58 UTC: **ESTABLE** (5/5 rondas limpias, paralelo mediano 7,79/8,0, CV 1,20 %, ralentización
+  1,12×, throttling 0,07 %).
+
+**17‑12‑2026 · R0 actualizada, variantes y protocolo HPC del contenedor**
+- Máquina medida: una CPU AMD Ryzen 9 9955HX (16 núcleos físicos, 32 hilos lógicos) con cuota cgroup v2 de
+  **8 CPU** y **8 GiB de RAM**; `bench/results/summary.json` confirma paralelismo efectivo máximo ≈ 8. Protocolo y
+  ficha de máquina en `../../docs/PROTOCOLO_LABORATORIO_HPC.md` (transversal del contenedor).
+- `campana` admite variantes con `mejora` propia dentro de `metodos` (un solo planificador, orden intercalado,
+  misma afinidad). 65 tests pasan.
+- `results/R0_humo` rehecha el 17‑12 con el parche 02, 8 en paralelo, 2 semillas, 10 s (1 min 20 s con
+  precalentamiento): 28 ejecuciones válidas. Gap medio: AILS‑II 0,016 %, FILO2 0,028 %, PyVRP‑ILS 0,036 %,
+  **RACER+EP‑ILS‑RVNDi 0,048 %**, FILO 0,050 %, HGS‑CVRP 0,080 %, PyVRP‑HGS 0,185 %; AILS‑II excedió T en las 4
+  ejecuciones (~11,1 s). No es un resultado (prueba de humo).
+- `results/R0_variantes` (7 variantes × 2 X × 5 semillas × 10 s, 8 en paralelo): ILS `rvnd_fijos=2` 0,045 %,
+  Original (`rvnd_fijos=0`) 0,056 %, Actual (parche 02) 0,060 %; ILS intra‑ruta 0,166 %, SISR puro 0,180 %,
+  `k_rec2=20` 0,217 %, `vnd_sel=1.0` 0,373 %. Diferencias de décimas de punto en 10 s: indicio, no conclusión.
 
 **16‑12‑2026 (noche) · Fase 0 terminada** (parche 02; `docs/ANALISIS_MEJORAS_MOTOR.md` §8)
 - Plazos: el método respeta T con 1 hilo (XL-n1981 con 10 s: de 15,6 a 10,0 s).

@@ -47,7 +47,7 @@ docs/envios/          PRIVADO (gitignored): articulo1_racer/, articulo2_metaheur
 ## Órdenes habituales
 ```bash
 pip install -e .[experiments,pyvrp,dev]
-python -m pytest -q                                   # 63 tests; los de rivales se saltan si no están compilados
+python -m pytest -q                                   # 65 tests; los de rivales se saltan si no están compilados
 bash scripts/rivales/compilar_rivales.sh              # WSL2/Linux; ~2 min
 python scripts/campana.py configs/R0_humo.json        # prueba de humo (~5 min)
 python scripts/campana.py configs/R1_X_piloto.json --estimar

@@ -1,0 +1,6 @@
+X-n1001-k43 gNone T=0.65s rutas=43 iter=958 evals=27746 evals/iter tramos=[36, 27, 23, 28] t_hasta=[(500, 0.36), (250, 0.53), (100, 0.63)]
+X-n1001-k43 g50 T=0.29s rutas=43 iter=958 evals=32630 evals/iter tramos=[48, 33, 26, 27] t_hasta=[(500, 0.13), (250, 0.18), (100, 0.22)]
+XL-n1981-k13 gNone T=6.67s rutas=13 iter=1968 evals=48240 evals/iter tramos=[35, 30, 20, 11] t_hasta=[(990, 2.33), (495, 4.56), (198, 6.05)]
+XL-n1981-k13 g50 T=2.26s rutas=13 iter=1968 evals=53415 evals/iter tramos=[40, 34, 21, 11] t_hasta=[(990, 0.95), (495, 1.18), (198, 1.44)]
+XL-n1701-k562 gNone T=0.96s rutas=605 iter=1096 evals=68718 evals/iter tramos=[37, 38, 70, 104] t_hasta=[(850, 0.76), (606, 0.96), (606, 0.99)]
+XL-n1701-k562 g50 T=0.76s rutas=606 iter=1095 evals=67536 evals/iter tramos=[38, 38, 69, 100] t_hasta=[(850, 0.58), (607, 0.76), (607, 0.77)]

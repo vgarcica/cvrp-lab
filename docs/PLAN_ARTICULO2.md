@@ -28,14 +28,16 @@ favorable a posteriori: la batería completa se informa igual.
 |---|---|---|---|
 | T1 | **Plazos estrictos** en EP, VND, ILS y RCW | Flanders2: RCW +20 % y sin ILS (art. 1, F4). Con 1 hilo, las 8 semillas de la ronda 0 de la EP van en serie: comprobar que respeta su fracción del presupuesto | exceso < max(1 s; 1 %) en todas las instancias de R1–R4 |
 | T2 | **Configuración de un hilo** (semillas por ronda, fracción de EP, cadenas) | todo se ajustó con 16 hilos | R1 con la configuración nueva no peor que con la de 16 hilos |
-| T3 | **Rutas largas**: granular por nodo en todos los operadores, intra-ruta acotado | Leuven2 7,6 it/s; XL-n1981 4,65 % frente a 1,95 % | XL de rutas largas: ≥ 5× más iteraciones/s y gap ≤ PyVRP-ILS |
+| T3 | **Motor de búsqueda local v2**: vecindarios granulares por nodo con evaluación O(1), exploración selectiva (nodos activos), rutas con datos de segmento (sirve para CVRPTW), sin cachés O(R²); reconstrucción granular en el ILS | diagnóstico 16‑12 (`docs/ANALISIS_MEJORAS_MOTOR.md`): 4–60× menos iteraciones que AILS-II/FILO2 en rutas muy cortas o muy largas; sin la VND inter-ruta el ILS hace ×100 iteraciones y mejora | iteraciones/s ≥ las de AILS-II en todas las clases de longitud de ruta del banco de desarrollo |
 | T4 | **Sin matriz densa**: kNN + distancias desde coordenadas; candidatos de RACER restringidos a rutas cercanas | D: n² (Flanders2 3,6 GB en float32); RACER ≈ n^2,5 con 1 hilo | Flanders2 con < 2 GB; escalado medido hasta ≥ 10⁵ clientes (sintéticas e I de FILO2) |
 | T5 | **Aceleraciones exactas de RACER** (mejor hueco por ruta, cotas inferiores, reparto de carga) | aplazadas del art. 1 (ganancia estimada 1,5–3×) | `comprobar_regresion.py` sin diferencias de trayectoria + `verificacion_equivalencia.py` |
 | T6 | **Ajuste con irace** con partición entrenamiento/prueba | evitar ajustar sobre las instancias de las tablas | partición documentada antes de ajustar |
 | T7 | **Campañas R1–R4** y scripts de tablas/figuras | — | todas las cifras del borrador salen de scripts |
 | T8 | **Redacción** | — | borrador completo |
+| T9 | **Minimización de flota** dentro del ILS: EP sólo cuando compensa, expulsión granular, y vecindario de absorción de rutas con Δ perezoso de RACER (posible aportación metodológica) | XL-n1701: 592–605 rutas frente a 567 (BKS) y 570 (AILS-II): casi todo el gap es flota | rutas − cota ≤ las de AILS-II en las XL de rutas cortas |
+| T10 | **Perturbación y aceptación adaptativas** (tamaño de ruina, variedad de ruinas, recocido o umbral) | con iteraciones parecidas, AILS-II y FILO2 siguen por delante | ablación en el banco de desarrollo |
 
-Orden: T1 → R1 (piloto con lo que hay: línea base honesta) → T2/T3 → R1 de nuevo → T4/T5 → T6 → R2–R4 → T8.
+Orden (revisado el 16‑12 tras el diagnóstico): T1 + victorias rápidas (fase 0 de `docs/ANALISIS_MEJORAS_MOTOR.md`) → R1 (línea base honesta) → **T3** → T10/T9 → T2/T6 → T4/T5 (sólo si XXL o presupuestos cortos lo piden) → R1 de nuevo → R2–R4 → T8.
 
 ## 3. Campañas (configs/)
 

@@ -40,7 +40,7 @@ scripts/
 configs/              R0 (humo), R1 (piloto X), R2–R4 (borradores de las campañas del artículo 2)
 instances/            100 X, 15 de las 100 XL, 10 XXL (+ README con fuentes)
 results/              una carpeta por campaña (JSON por ejecución + CSV agregados)
-docs/                 PLAN_ARTICULO2, ESTADO_DEL_ARTE, PROTOCOLO_EXPERIMENTAL, HOJA_DE_RUTA, ORIGEN
+docs/                 PLAN_ARTICULO2, ANALISIS_MEJORAS_MOTOR, ESTADO_DEL_ARTE, PROTOCOLO_EXPERIMENTAL, HOJA_DE_RUTA, ORIGEN
 docs/envios/          PRIVADO (gitignored): articulo1_racer/, articulo2_metaheuristica/, articulo3_cvrptw/
 ```
 

@@ -19,8 +19,10 @@ artículo 1 (versiones, experimentos D/F, decisiones) está en
 | 1 | Crear repositorio **privado** `cvrp-lab` en GitHub, descomprimir, primer commit (sin `docs/envios/`) | Víctor | ya |
 | 2 | WSL2 + Ubuntu 24.04; `apt install git cmake g++ make default-jdk python3-venv`; `pip install -e .[experiments,pyvrp,dev]`; `pytest` | Víctor (o Claude Code) | esta semana |
 | 3 | `bash scripts/rivales/compilar_rivales.sh` y `python scripts/campana.py configs/R0_humo.json` en WSL2 | Víctor | esta semana (~10 min) |
-| 4 | **T1 plazos estrictos** (EP/VND/ILS/RCW) con 1 hilo; comprobar exceso en R0 y en las 20 X de R1 con 5 s | Claude Code | antes de R1 |
-| 5 | **R1** (piloto 20 X, 7 métodos, 5 semillas, 0,6·n s) | máquina de Víctor | una noche tras T1 (~8 h con 6 en paralelo) |
+| 4 | **Fase 0** de `docs/ANALISIS_MEJORAS_MOTOR.md`: T1 plazos · coste fijo por iteración del ILS (B2) · sin VND inicial completa (B8) · EP sólo si compensa (C1) · probar SISR + VND ligera (B6) | Claude Code | esta semana y la siguiente (3–5 días) |
+| 4b | Fijar el **banco de desarrollo** (12 instancias fuera de R1–R3, 4 clases de L) | Víctor + Claude | antes de la fase 1 |
+| 5 | **R1** (piloto 20 X, 7 métodos, 5 semillas, 0,6·n s) con lo que salga de la fase 0 | máquina de Víctor | una noche tras la fase 0 (~8 h con 6 en paralelo) |
+| 5b | **Fase 1: motor de búsqueda local v2** (granular por nodo, O(1), nodos activos, datos de segmento) | Claude Code | enero (2–3 semanas) |
 | 6 | Leer AILS-II y FILO2 completos (presupuestos, máquinas, cómo informan) | Víctor + Claude | enero |
 | 7 | Importar las 100 XL de CVRPLIB (`scripts/instancias.py --importar`) y `--comprobar` | Víctor | enero |
 | 8 | Decidir tesis, presupuestos de R2–R4 y revista a la vista de R1 | Víctor | tras R1 |
@@ -28,6 +30,19 @@ artículo 1 (versiones, experimentos D/F, decisiones) está en
 | 10 | Artículo 1: experimento opcional de Paessens como arranque en XL (pregunta probable de revisor, ~2 h) | — | si hay hueco antes de la revisión |
 
 ## Decisiones
+
+**16‑12‑2026 (tarde) · Diagnóstico del motor** (`docs/ANALISIS_MEJORAS_MOTOR.md`, datos en
+`results/diagnostico_2026-12-16/`)
+- R0 por sí solo no dice nada (100 clientes, 10 s). Medido a 30 s, 1 hilo: en rutas medias estamos cerca de
+  AILS-II/FILO2 (X-n502: 0,10 frente a 0,06–0,07 %); en los extremos de L, muy lejos (XL-n1701: 4,1 frente a 0,5 %;
+  XL-n1981: 7,4 frente a 1,2 %).
+- El constructor no es el cuello de botella (≤ 1 % de T con 0,6·n s hasta n = 8000); sí la búsqueda local por pares
+  de rutas: 24 it/s (rutas de 3) y 3,6 it/s (rutas de 152). Sin la VND inter-ruta, ×100 iteraciones y mejor gap
+  en las XL extremas.
+- En rutas cortas el gap es sobre todo flota (594 rutas frente a 567 de la BKS y 569 de AILS-II).
+- Prioridades: fase 0 (victorias rápidas) → R1 → motor de búsqueda local v2 → perturbación/aceptación y flota con
+  la maquinaria de RACER (vecindario de absorción de rutas: candidata a aportación del artículo 2).
+- `ils(..., orden_vnd=...)`: VND interna configurable ([-1]*12 = SISR puro) para las ablaciones.
 
 **16‑12‑2026 · Creación de cvrp-lab**
 - Repositorio nuevo y privado para el artículo 2 (y luego el 3). Paquete `cvrplab` = `racer` v0.8.8 renombrado;

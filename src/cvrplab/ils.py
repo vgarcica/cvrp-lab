@@ -115,7 +115,7 @@ def _mejor_hueco(rt, ln, ld, alive, r, v, D, dem, Q, blink, mejor, br, bp):
 def _ils_cadena(rt, ln, ld, route_of, alive, st_in, st_pr, k_i, k_v, nmov, dirty, counts,
                 mrt, mln, malive, D, dem, Q, nn_r, nn_rec, k_rec, use_nn, nn_v, k_nn_v,
                 coste, mejor_coste, T0, Tf, t_ini, t_fin, plazo, max_iter, cbar, Lmax, blink, rvnd,
-                semilla, max_rutas, lexico_rutas):
+                semilla, max_rutas, lexico_rutas, orden_vnd):
     """Iteraciones ILS hasta plazo (time.perf_counter) o max_iter. Modifica el estado y la mejor.
     Devuelve (iteraciones, coste actual, mejor coste, aceptadas, mejoras del mejor)."""
     np.random.seed(semilla)
@@ -133,7 +133,7 @@ def _ils_cadena(rt, ln, ld, route_of, alive, st_in, st_pr, k_i, k_v, nmov, dirty
     arruinada = np.zeros(Rt, np.bool_)
     marca = np.zeros(Rt, np.int64)
     tocada = np.zeros(Rt, np.bool_)
-    orden = _ORDEN.copy()
+    orden = orden_vnd.copy()                         # operadores de la VND interna (-1 = ninguno)
     it = 0
     acept = 0
     mejoras = 0
@@ -321,14 +321,16 @@ def nal_ini(s_ln, s_alive):
 
 # ----------------------------------------------------------------------------- envoltorio Python
 def ils(iniciales, D, dem, Q, tiempo, cadenas=None, semilla=0, cbar=10.0, lmax=10.0, blink=0.01,
-        t0_rel=0.5, tf_rel=0.005, rvnd=False, granular_k="auto", k_rec="auto", epoca=None, sync=2,
+        t0_rel=0.5, tf_rel=0.005, rvnd=False, orden_vnd=None, granular_k="auto", k_rec="auto", epoca=None, sync=2,
         lexico_rutas=False, max_rutas=None, extra_rutas=None, traza=None, t_ref=None):
     """ILS-1 con `cadenas` en paralelo (por defecto, los hilos numba), durante `tiempo` segundos.
 
     iniciales: lista de soluciones de partida (rutas [0,...,0]); se reparten entre las cadenas.
     Recocido: T(t) = T0·(Tf/T0)^(t/tiempo), con T0 = t0_rel·arista media y Tf = tf_rel·arista media.
     SISR: cbar clientes quitados de media, cuerdas de hasta lmax; blink = prob. de saltar un hueco.
-    rvnd: orden de operadores aleatorio en cada VND. granular_k: filtro granular de la VND ("auto" =
+    rvnd: orden de operadores aleatorio en cada VND. orden_vnd: operadores de la VND interna (códigos de
+    vnd.OP_NAMES; -1 = hueco); None = los 12. [-1]*12 = SISR puro (sin búsqueda local por iteración);
+    [2, 0, 8, 1, 10] + [-1]*7 = sólo intra-ruta (diagnóstico del 16-12-2026). granular_k: filtro granular de la VND ("auto" =
     VND_GRANULAR_K si n >= ILS_GRANULAR_DESDE). k_rec: reinserción mirando sólo las rutas de los k vecinos
     ("auto" = 30 si n >= ILS_KREC_DESDE, si no todas las rutas).
     Cada `epoca` segundos se sincroniza: cada `sync` épocas, la mitad peor de las cadenas reinicia
@@ -367,6 +369,9 @@ def ils(iniciales, D, dem, Q, tiempo, cadenas=None, semilla=0, cbar=10.0, lmax=1
     t_ref = t_start if t_ref is None else t_ref
     nep = 0
 
+    ordv = _ORDEN.copy() if orden_vnd is None else np.asarray(list(orden_vnd) + [-1] * (12 - len(orden_vnd)),
+                                                                np.int64)
+
     def correr(k, plazo):
         c = ch[k]
         r = _ils_cadena(c.rt, c.ln, c.ld, c.route_of, c.alive, c.st_in, c.st_pr, c.k_i, c.k_v, c.nmov, c.dirty,
@@ -374,7 +379,7 @@ def ils(iniciales, D, dem, Q, tiempo, cadenas=None, semilla=0, cbar=10.0, lmax=1
                         use_nn, nn_v, kv, c.coste, c.mejor_coste, T0, Tf, t_ini, t_fin, plazo, 1 << 40,
                         float(cbar), float(lmax), float(blink), bool(rvnd),
                         int(np.random.SeedSequence([semilla, k, nep]).generate_state(1)[0] >> 1),
-                        int(max_r[k]), bool(lexico_rutas))
+                        int(max_r[k]), bool(lexico_rutas), ordv)
         it, c.coste, mc, _, mej = r
         c.iter += it
         c.sin_mejora = 0 if mc < c.mejor_coste - 1e-9 else c.sin_mejora + 1

@@ -10,7 +10,8 @@ Deriva de [racer-cvrp v0.8.8](https://github.com/vgarcica/racer-cvrp) (artículo
 | Fichero | Contenido |
 |---|---|
 | `CLAUDE.md` | convenciones de trabajo (también para Claude Code) |
-| `docs/PLAN_ARTICULO2.md` | hipótesis, paquetes de trabajo T1–T8, campañas, revista, calendario |
+| `docs/PLAN_ARTICULO2.md` | hipótesis, paquetes de trabajo T1–T10, campañas, revista, calendario |
+| `docs/ANALISIS_MEJORAS_MOTOR.md` | diagnóstico medido del motor y catálogo priorizado de mejoras |
 | `docs/ESTADO_DEL_ARTE.md` | rivales, referencias, resultados publicados, cómo se ejecuta cada uno |
 | `docs/PROTOCOLO_EXPERIMENTAL.md` | reglas de comparación (un hilo, tiempo, semillas, estadística) |
 | `docs/HOJA_DE_RUTA.md` | estado, pendientes con fecha, decisiones |

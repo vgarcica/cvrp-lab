@@ -21,7 +21,7 @@ artículo 1 (versiones, experimentos D/F, decisiones) está en
 | 3 | `bash scripts/rivales/compilar_rivales.sh` y `python scripts/campana.py configs/R0_humo.json` en WSL2 | Víctor | esta semana (~10 min) |
 | 4 | ~~Fase 0~~ hecha el 16‑12 (parche 02): plazos arreglados; calidad sin cambios (ver ANALISIS §8) | — | hecho |
 | 4b | Fijar el **banco de desarrollo** (12 instancias fuera de R1–R3, 4 clases de L) | Víctor + Claude | antes de la fase 1 |
-| 5 | **R1** (piloto 20 X, 6 métodos sin PyVRP-HGS, 5 semillas, 0,6·n s) con el código del parche 02: línea base honesta en el nodo 6 | máquina de Víctor | esta noche o la siguiente (~6,8 h con 6 en paralelo) |
+| 5 | **R1** (piloto 20 X, 6 métodos sin PyVRP-HGS, 5 semillas, 0,6·n s) con el código del parche 02: línea base honesta en NYC (nodo 4, hasta 12 trabajadores) | máquina de Víctor | esta noche o la siguiente (~4,8 h con 12 en paralelo si el semáforo pasa) |
 | 5b | **Fase 1: motor de búsqueda local v2** (granular por nodo, O(1), nodos activos, datos de segmento) | Claude Code | enero (2–3 semanas) |
 | 6 | Leer AILS-II y FILO2 completos (presupuestos, máquinas, cómo informan) | Víctor + Claude | enero |
 | 7 | Importar las 100 XL de CVRPLIB (`scripts/instancias.py --importar`) y `--comprobar` | Víctor | enero |
@@ -30,6 +30,20 @@ artículo 1 (versiones, experimentos D/F, decisiones) está en
 | 10 | Artículo 1: experimento opcional de Paessens como arranque en XL (pregunta probable de revisor, ~2 h) | — | si hay hueco antes de la revisión |
 
 ## Decisiones
+
+**18‑12‑2026 · Migración a NYC (nodo 4), semáforo de 3 s y protección de reanudación**
+- El contenedor 207 pasó al **nodo 4 (NYC, host `de8012239fa6`)**: Intel Xeon E5‑2695 v4 (36 núcleos físicos /
+  36 hilos, sin SMT), cuota **12 CPU** y **32 000 MiB** (`cpuset 0-35`). El Ryzen 5 3600 de Helsinki quedó como
+  máquina histórica. El gobernador `schedutil` (1,2–3,3 GHz) dispersa los núcleos con tareas cortas: el semáforo
+  pasa a usar **tareas de 3 s por defecto** (`--objetivo 3.0`), configurable en el panel (3 s / 0,8 s).
+- El benchmark de NYC (1/6/8/12 hilos) está en `results/bench_maquinas_2026-12-18/bench_nyc.json` y en
+  `../../docs/CVRP_benchmarks.md`: 491,3 it/s con 12 hilos (8,13×), R1 estimada ≈4,84 h de pared.
+- `cvrp-lab` guarda `maquina.json` por campaña y **bloquea la reanudación** si cambia CPU, núcleos, SMT, cuota o
+  RAM; `scripts/campana.py` admite `--carpeta` para reanudar carpetas archivadas. El panel HPC muestra la
+  compatibilidad de hardware y deshabilita «Reanudar» cuando la máquina no coincide (por ejemplo,
+  `R1_X_piloto_nodo5_parcial`).
+- El parcial de R1 del nodo 5 sigue archivado y visible en el panel como `R1_X_piloto_nodo5_parcial`; la R1
+  canónica queda limpia (600 trabajos) y sin lanzar hasta decidir trabajadores/CPUs con el semáforo de 3 s.
 
 **18‑12‑2026 · R1 sin PyVRP-HGS y benchmark de 1/4/6/12 hilos**
 - PyVRP-HGS (0.12.2) deja de incluirse en las campañas **R1 en adelante** (antiguo y redundante). **No se borra**:

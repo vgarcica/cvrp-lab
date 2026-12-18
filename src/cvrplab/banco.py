@@ -22,6 +22,7 @@ import pandas as pd
 from . import config as cfg
 from .constructores import RCW_DEFECTO, analizar, construir, es_aleatorio
 from .instances import get_instance, read_sol
+from .maquina import hardware_info
 from .resolver import (MEJORA_DEFECTO, analizar_metodo, es_determinista, necesita_tiempo, resolver,
                        semillas_por_ronda)
 
@@ -69,11 +70,16 @@ def entorno():
         afinidad_cpu = sorted(os.sched_getaffinity(0))
     except Exception:
         afinidad_cpu = None
+    hw = hardware_info()
     from . import __version__
     return dict(cvrplab=__version__, git_commit=commit, python=platform.python_version(), numpy=np.__version__,
                 numba=numba.__version__, plataforma=platform.platform(),
                 procesador=platform.processor() or platform.machine(), cpu_count=os.cpu_count(),
                 afinidad_cpu=afinidad_cpu,
+                hostname=hw["hostname"], cpu_model=hw["cpu_model"], nucleos_fisicos=hw["physical_cores"],
+                smt=hw["smt"], hilos_por_nucleo=hw["threads_per_core"],
+                cuota_cpu_cores=hw["quota_cpu_cores"], memoria_max_bytes=hw["memory_max_bytes"],
+                hardware_fingerprint=hw["fingerprint"],
                 hilos_numba=numba.get_num_threads(), capa_hilos=numba.threading_layer()
                 if _hay_capa() else None, fecha=datetime.datetime.now().isoformat(timespec="seconds"),
                 rivales=_versiones_rivales(),

@@ -32,6 +32,8 @@ import time
 
 import numpy as np
 
+from .maquina import comprobar_y_guardar, hardware_info
+
 _RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CONJUNTOS = {"X": r"^X-n\d+-k\d+$", "XL": r"^XL-n\d+-k\d+$",
              "XXL": r"^(Leuven|Antwerp|Ghent|Brussels|Flanders)[12]$"}
@@ -202,9 +204,11 @@ def ejecutar_trabajo(t, c, data_dir, carpeta):
 
 
 # ----------------------------------------------------------------------------- planificador
-def lanzar(ruta_config, salida, data_dir, paralelo=None, solo=None, verbose=True, nucleos=None):
+def lanzar(ruta_config, salida, data_dir, paralelo=None, solo=None, verbose=True, nucleos=None, carpeta=None):
     """Ejecuta los trabajos pendientes de la campaña. `solo`: filtro (subcadena) sobre el id.
-    `nucleos` (lista/rango o "auto") sustituye al del JSON y se valida antes de escribir config.json."""
+    `nucleos` (lista/rango o "auto") sustituye al del JSON y se valida antes de escribir config.json.
+    `carpeta`: carpeta concreta de resultados (por defecto <salida>/<nombre>); permite reanudar una
+    carpeta histórica o archivada sin cambiar su nombre."""
     c = leer_config(ruta_config, data_dir)
     if paralelo:
         c["paralelo"] = int(paralelo)
@@ -212,9 +216,10 @@ def lanzar(ruta_config, salida, data_dir, paralelo=None, solo=None, verbose=True
         c["nucleos"] = "auto" if str(nucleos).strip().lower() == "auto" else parse_cpu_list(nucleos)
     p = int(c["paralelo"])
     nucleos = _nucleos(c["nucleos"], p)          # valida afinidad y hermanos SMT antes de nada
-    dir_c = os.path.join(salida, c["nombre"])
+    dir_c = os.path.abspath(carpeta) if carpeta else os.path.join(salida, c["nombre"])
     carpeta = os.path.join(dir_c, "trabajos")
     os.makedirs(carpeta, exist_ok=True)
+    comprobar_y_guardar(dir_c, hardware_info())   # no mezclar máquinas en una campaña reanudada
     cfg_path = os.path.join(dir_c, "config.json")
     if os.path.exists(cfg_path):
         try:
@@ -253,7 +258,8 @@ def lanzar(ruta_config, salida, data_dir, paralelo=None, solo=None, verbose=True
                     return
                 t = cola.pop(0)
             orden = [sys.executable, os.path.join(_RAIZ, "scripts", "campana.py"), os.path.abspath(ruta_config),
-                     "--trabajo", json.dumps(t), "--salida", salida, "--data-dir", data_dir]
+                     "--trabajo", json.dumps(t), "--salida", salida, "--data-dir", data_dir,
+                     "--carpeta", dir_c]
             if nucleos[k] is not None:
                 orden = ["taskset", "-c", str(nucleos[k])] + orden
             env = dict(os.environ, NUMBA_NUM_THREADS=str(max(1, int(c["hilos"]))), OMP_NUM_THREADS="1",

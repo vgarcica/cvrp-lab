@@ -1,5 +1,5 @@
 {
-  "_comentario": "Piloto y línea base honesta: 20 X (1 de cada 5 ordenadas por n), 6 métodos (sin PyVRP-HGS desde el 18-12-2026), 5 semillas, un hilo por ejecución, T = 0,6·n s (un cuarto de DIMACS). Decide qué rivales siguen y la tesis del artículo 2. ~39,4 h de CPU: en el contenedor actual (Ryzen 5 3600, 6 núcleos físicos / 12 hilos, cuota 12 CPU y 32 000 MiB) con paralelo 6 y núcleos [0..5], ~6,8 h de pared; nunca hermanos SMT.",
+  "_comentario": "Piloto y línea base honesta: 20 X (1 de cada 5 ordenadas por n), 6 métodos (sin PyVRP-HGS desde el 18-12-2026), 5 semillas, un hilo por ejecución, T = 0,6·n s (un cuarto de DIMACS). Decide qué rivales siguen y la tesis del artículo 2. ~39,4 h de CPU; en NYC (nodo 4, Xeon E5-2695 v4, 36 núcleos físicos sin SMT, cuota 12 CPU, 32 000 MiB) con paralelo 12 y los pares del socket 0 serían ~4,84 h de pared (8,13× medido). Ajustar paralelo/nucleos al semáforo de 3 s antes de lanzar; nunca hermanos SMT. Valores de config conservadores: paralelo 6 y núcleos [0..5].",
   "instancias": [
     "X-n101-k25",
     "X-n125-k30",

@@ -6,6 +6,7 @@
     python scripts/campana.py configs/R1_X_piloto.json --paralelo 6 # sustituye al del JSON
     python scripts/campana.py configs/R1_X_piloto.json --agregar    # rehacer los CSV desde los JSON
     python scripts/campana.py configs/R1_X_piloto.json --solo FILO2 # sólo los trabajos cuyo id contiene FILO2
+    python scripts/campana.py configs/R1_X_piloto.json --carpeta results/R1_X_piloto_nodo5_parcial
 
 Resultados en results/<nombre>/: trabajos/*.json y *.sol (uno por ejecución), ejecuciones.csv, trazas.csv,
 resumen.csv, config.json, errores.log. Detalles en cvrplab.campana y docs/PROTOCOLO_EXPERIMENTAL.md.
@@ -28,6 +29,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("config", help="fichero JSON de configs/")
     ap.add_argument("--salida", default=os.path.join(AQUI, "..", "results"))
+    ap.add_argument("--carpeta", help="carpeta concreta de resultados (por defecto <salida>/<nombre>)")
     ap.add_argument("--data-dir", default=os.environ.get("CVRPLAB_DATA", os.path.join(AQUI, "..", "instances")))
     ap.add_argument("--paralelo", type=int, help="trabajos simultáneos (sustituye al del JSON)")
     ap.add_argument("--nucleos", help="CPUs para los trabajadores: lista/rango (0,1,2,3,4,5 o 0-5) o auto")
@@ -48,7 +50,8 @@ def main():
         campana.precalentar(c, data_dir, json.loads(a.calentar))
         return
     if a.trabajo:
-        carpeta = os.path.join(salida, c["nombre"], "trabajos")
+        dir_c = a.carpeta if (a.carpeta and os.path.isabs(a.carpeta)) else os.path.join(salida, a.carpeta or c["nombre"])
+        carpeta = os.path.join(dir_c, "trabajos")
         os.makedirs(carpeta, exist_ok=True)
         campana.ejecutar_trabajo(json.loads(a.trabajo), c, data_dir, carpeta)
         return
@@ -59,10 +62,12 @@ def main():
               f"≈ {e['horas_pared']:.1f} h de pared")
         return
     if a.agregar:
-        df = campana.agregar(os.path.join(salida, c["nombre"]), data_dir)
+        dir_c = a.carpeta if (a.carpeta and os.path.isabs(a.carpeta)) else os.path.join(salida, a.carpeta or c["nombre"])
+        df = campana.agregar(dir_c, data_dir)
         print("sin trabajos" if df is None else f"{len(df)} ejecuciones agregadas")
         return
-    errores = campana.lanzar(a.config, salida, data_dir, paralelo=a.paralelo, solo=a.solo, nucleos=a.nucleos)
+    errores = campana.lanzar(a.config, salida, data_dir, paralelo=a.paralelo, solo=a.solo, nucleos=a.nucleos,
+                             carpeta=a.carpeta)
     sys.exit(1 if errores else 0)
 
 

@@ -12,13 +12,15 @@ la fecha y el motivo en `docs/HOJA_DE_RUTA.md` (decisiones).
 - Durante una campaña: equipo enchufado, plan de energía de alto rendimiento, sin suspensión, **sin usar el
   ordenador** y **sin tocar el código** (cambia lo que se mide e invalida la caché de numba).
 - WSL2: dar memoria suficiente en `%UserProfile%\.wslconfig` (`memory=`), p. ej. el 75 % de la RAM.
-- **Contenedor MAXSIM (medido el 18‑12‑2026, nodo 6)**: una CPU AMD Ryzen 5 3600 (6 núcleos físicos, 12 hilos
-  lógicos) con cuota cgroup de **12 CPU** y **32 000 MiB de RAM**. La comparación de un hilo usa como máximo
-  **6 trabajadores** (uno por núcleo físico, nunca hermanos SMT); en este host compartido el semáforo pasó
-  ESTABLE con 4 trabajadores y rechazó 5–6 por dispersión. Configs: `paralelo: 6`, `nucleos: [0..5]` (o `auto`).
-  Detalles, evidencia de estabilidad y ficha de máquina para el artículo en
-  `../../docs/PROTOCOLO_LABORATORIO_HPC.md` (protocolo del laboratorio, transversal del contenedor). La máquina
-  antigua (nodo 5, Ryzen 9 9955HX, cuota 8 CPU) se usó hasta el 18‑12‑2026 04:49 UTC y queda documentada allí.
+- **Contenedor MAXSIM (medido el 18‑12‑2026, nodo 4 · NYC)**: una CPU Intel Xeon E5‑2695 v4 (2 sockets × 18
+  núcleos = **36 núcleos físicos / 36 hilos lógicos, sin SMT**) con cuota cgroup de **12 CPU** y **32 000 MiB de
+  RAM** (`cpuset 0-35`). La comparación de un hilo usa como máximo **12 trabajadores** (cuota); los pares del
+  socket 0 (`0,2,…,22`) fueron la combinación más consistente en las pruebas. El gobernador `schedutil` da
+  frecuencia variable: el semáforo usa tareas de 3 s por defecto (`--objetivo 3.0`). Configs: ajustar `paralelo`
+  (hasta 12) y `nucleos` (`auto` o los pares del socket 0) al semáforo. Detalles, evidencia de estabilidad y
+  ficha de máquina para el artículo en `../../docs/PROTOCOLO_LABORATORIO_HPC.md` (protocolo del laboratorio,
+  transversal del contenedor). Máquinas históricas: nodo 5 (Madrid, Ryzen 9 9955HX, cuota 8 CPU, hasta el
+  18‑12‑2026 04:49 UTC) y nodo 6 (Helsinki, Ryzen 5 3600, 6 núcleos / 12 hilos, cuota 12 CPU, hasta ~07:40 UTC).
 
 ## 2. Un hilo por ejecución, varias a la vez
 - La literatura (HGS-CVRP, FILO, FILO2, AILS-II, Queiroga et al. 2026) compara **ejecuciones de un hilo**. Es la
@@ -75,6 +77,10 @@ la fecha y el motivo en `docs/HOJA_DE_RUTA.md` (decisiones).
 ## 6. Reproducibilidad
 - Cada campaña: `configs/R*.json` (versionado) → `results/<nombre>/` con `config.json`, un JSON por ejecución
   (coste, traza, tiempos, entorno, orden exacta del rival) y los CSV agregados. Los `.sol` se quedan en local.
+- Al arrancar, `campana.lanzar` escribe `maquina.json` en la carpeta de la campaña (huella de CPU, núcleos, SMT,
+  cuota CPU y RAM del cgroup) y la incluye en `entorno` de cada trabajo. Una campaña interrumpida **no se puede
+  reanudar** si la huella de la máquina actual difiere: se archiva y se lanza una nueva. El panel HPC aplica la
+  misma comprobación antes de lanzar.
 - Los rivales se compilan con commits fijados; el envoltorio y el parche de semilla de AILS-II están en
   `scripts/rivales/` y descritos en `docs/ESTADO_DEL_ARTE.md`.
 - La caché de numba se llena antes de medir (precalentamiento automático): sin ello, la primera ejecución compila

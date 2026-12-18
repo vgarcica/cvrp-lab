@@ -50,6 +50,9 @@ python scripts/campana.py configs/R1_X_piloto.json              # ejecutar (se r
 python scripts/campana.py configs/R1_X_piloto.json --agregar    # rehacer ejecuciones.csv, trazas.csv, resumen.csv
 ```
 Cada ejecución es un proceso de un hilo, fijado a un núcleo, con su JSON en `results/<campaña>/trabajos/`.
+Al arrancar se guarda `maquina.json` (CPU, núcleos, SMT, cuota y RAM del cgroup); si una campaña interrumpida se
+intenta reanudar en una máquina distinta, `campana.lanzar` aborta. `--carpeta` permite reanudar una carpeta
+histórica concreta (p. ej. `results/R1_X_piloto_nodo5_parcial/`).
 Nombres de método: los del artículo 1 (`RACER+EP-ILS-RVNDi`, `RACERg50+EP-ILS-RVNDi`, `CW+EP-ILS-RVNDi`, …) y los
 rivales `HGS-CVRP`, `FILO`, `FILO2`, `AILS-II`, `PyVRP-ILS`, `PyVRP-HGS` (este último ya no se incluye en R1+).
 Para ablaciones, `metodos` admite variantes con parámetros propios:

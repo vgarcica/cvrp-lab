@@ -44,7 +44,7 @@ Orden (revisado el 16‑12 tras el diagnóstico): T1 + victorias rápidas (fase 
 | Config | Qué | Estado |
 |---|---|---|
 | R0_humo | 2 X, 7 métodos, 2 semillas, 10 s: comprueba instalación | listo |
-| R1_X_piloto | 20 X (1 de cada 5 por n), 7 métodos, 5 semillas, 0,6·n s | listo; ~46 h CPU |
+| R1_X_piloto | 20 X (1 de cada 5 por n), 6 métodos (sin PyVRP-HGS desde 18‑12‑2026), 5 semillas, 0,6·n s | listo; ~39,4 h CPU |
 | R2_X_completo | 100 X, métodos que sobrevivan a R1, 5 semillas, 0,6·n s | borrador |
 | R3_XL | 13 XL del art. 1 (o muestra estratificada de las 100), 5 semillas | borrador |
 | R4_XXL | 10 XXL, 3 semillas, presupuesto por fijar; `paralelo` limitado por memoria | borrador |

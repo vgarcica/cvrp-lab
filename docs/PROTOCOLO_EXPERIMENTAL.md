@@ -43,9 +43,11 @@ la fecha y el motivo en `docs/HOJA_DE_RUTA.md` (decisiones).
   - *Excedido*: más de T + max(1 s; 5 %). Se informa en todas las tablas (nº de ejecuciones excedidas por método).
 - Reglas de T (`tiempo` en la configuración): `{"regla": "dimacs"}` = 2,4·n s (DIMACS 2021); `{"s_100": x}` =
   x·n/100 s; `{"tiempo_s": x}`; con `max_s`/`min_s` opcionales.
-- **Coste de la regla DIMACS** en las 100 X: 41 222 clientes × 2,4 s = 27,5 h de CPU por método y semilla. Con 7
-  métodos × 5 semillas y 6 en paralelo serían ~160 h: inviable de entrada. Presupuesto de trabajo: **0,6·n s
-  (s_100 = 60, un cuarto de DIMACS)**: 6,9 h por método y semilla en las 100 X.
+- **Coste de la regla DIMACS** en las 100 X: 41 222 clientes × 2,4 s = 27,5 h de CPU por método y semilla. Con 6
+  métodos × 5 semillas y 6 en paralelo serían ~137 h: inviable de entrada. Presupuesto de trabajo: **0,6·n s
+  (s_100 = 60, un cuarto de DIMACS)**: 6,9 h por método y semilla en las 100 X (con 6 métodos × 5 semillas,
+  ~206 h de CPU, ~35 h de pared con 6 en paralelo). **PyVRP-HGS queda excluido de R1 en adelante** (18‑12‑2026:
+  antiguo y redundante); se conserva en el código y en R0_humo, no se borra.
 - **Las curvas de calidad frente a tiempo de una ejecución con límite T no equivalen a ejecuciones con límites
   menores**: FILO/FILO2 (recocido con temperatura según el tiempo), AILS-II (ajuste de la distancia de referencia
   según el límite) y el nuestro (fracción de EP) planifican según T. Si el artículo informa de varios

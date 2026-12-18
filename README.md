@@ -3,6 +3,8 @@
 Laboratorio (privado) para el CVRP: la metaheurística propia — **RACER** (*Route Absorption Construction with Exact
 Re-evaluation*) + bolsa de expulsión (EP) + ILS — frente al estado del arte, con el mismo presupuesto y en la misma
 máquina: **HGS-CVRP**, **FILO**, **FILO2**, **AILS-II**, **PyVRP-ILS** (0.14) y **PyVRP-HGS** (0.12.2).
+PyVRP-HGS se conserva en el código y en la prueba de humo, pero **queda fuera de las campañas R1 en adelante**
+(18-12-2026: antiguo y redundante).
 
 Deriva de [racer-cvrp v0.8.8](https://github.com/vgarcica/racer-cvrp) (artículo 1). Ver `docs/ORIGEN.md`.
 
@@ -49,7 +51,7 @@ python scripts/campana.py configs/R1_X_piloto.json --agregar    # rehacer ejecuc
 ```
 Cada ejecución es un proceso de un hilo, fijado a un núcleo, con su JSON en `results/<campaña>/trabajos/`.
 Nombres de método: los del artículo 1 (`RACER+EP-ILS-RVNDi`, `RACERg50+EP-ILS-RVNDi`, `CW+EP-ILS-RVNDi`, …) y los
-rivales `HGS-CVRP`, `FILO`, `FILO2`, `AILS-II`, `PyVRP-ILS`, `PyVRP-HGS`.
+rivales `HGS-CVRP`, `FILO`, `FILO2`, `AILS-II`, `PyVRP-ILS`, `PyVRP-HGS` (este último ya no se incluye en R1+).
 Para ablaciones, `metodos` admite variantes con parámetros propios:
 `{"nombre": "Original (rvnd_fijos=0)", "metodo": "RACER+EP-ILS-RVNDi", "mejora": {"rvnd_fijos": 0}}`
 (ver `configs/R0_variantes.json` y `../docs/PROTOCOLO_LABORATORIO_HPC.md` §4.4).

@@ -1,6 +1,6 @@
 # Estado del arte y rivales del artículo 2
 
-Actualizado: 16‑12‑2026. Lo marcado como **[verificar]** no está comprobado en la fuente primaria.
+Actualizado: 18‑12‑2026. Lo marcado como **[verificar]** no está comprobado en la fuente primaria.
 
 ## 1. Qué comparar y por qué
 
@@ -11,7 +11,7 @@ Actualizado: 16‑12‑2026. Lo marcado como **[verificar]** no está comprobado
 | **FILO2** | FILO para 10⁴–10⁶ clientes | escalado a instancias enormes | C++, MIT | `rivales/bin/filo2` (parada por tiempo) |
 | **AILS-II** | ILS adaptativo | el mejor en XL según Queiroga et al. (2026) | Java, MIT | `rivales/bin/AILSII.jar` + envoltorio |
 | **PyVRP-ILS** (0.14) | ILS | rival del artículo 1; misma pila Python | pip | `cvrplab.pyvrp_puente` |
-| **PyVRP-HGS** (0.12.2) | HGS en PyVRP | la versión de PyVRP anterior al cambio a ILS | pip (carpeta aparte) | `cvrplab.pyvrp_puente` |
+| **PyVRP-HGS** (0.12.2) | HGS en PyVRP | la versión de PyVRP anterior al cambio a ILS | pip (carpeta aparte) | `cvrplab.pyvrp_puente`; **excluido de R1 en adelante** (18‑12‑2026), se conserva en código y R0_humo |
 
 Sobre «ALNS» (pregunta de Víctor, 16‑12): el ALNS clásico (Ropke y Pisinger 2006) no es estado del arte en CVRP
 hoy. El que gana en instancias grandes es **AILS-II** (*Adaptive Iterated Local Search*), que es casi seguro el
@@ -103,6 +103,8 @@ Commits fijados en `scripts/rivales/compilar_rivales.sh` (16‑12‑2026):
   `-Xss64m -Xmx8g -XX:+UseSerialGC -XX:ActiveProcessorCount=1` (variable `CVRPLAB_JAVA_OPTS`): un hilo de GC, para
   no usar núcleos ajenos. Distancias redondeadas a `short` (máx. 32 767): basta para X, XL y XXL (Flanders ≈ 28 600).
 - **PyVRP-ILS / PyVRP-HGS**: como en el artículo 1, pero con 1 proceso por ejecución en las campañas.
+  **PyVRP-HGS no se incluye en R1 en adelante** (antiguo y redundante; decisión del 18‑12‑2026): el método y su
+  puente siguen disponibles sin cambios para reproducir R0 y resultados anteriores.
 
 Todas las soluciones se validan con nuestro evaluador (capacidad, visita única, coste recalculado con la matriz D).
 Si el coste informado difiere en más de 0,5 se anota en `info.avisos` (no ha pasado en las pruebas).

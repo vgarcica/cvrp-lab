@@ -4,7 +4,8 @@
 Mide tres bloques con el paquete cvrplab (sin modificar nada del repositorio):
   1. Constructor RACER / RACERg50 (paralelismo interno Numba prange).
   2. ILS con número FIJO de iteraciones totales N repartidas entre H cadenas en paralelo
-     (escalado fuerte: 1×N, 8×(N/8), 16×(N/16); T0 = Tf constante para que la trayectoria no
+     (escalado fuerte: 1×N, 4×(N/4), 6×(N/6), 12×(N/12)...; si N no es divisible entre H, el
+     resto se reparte entre las primeras cadenas; T0 = Tf constante para que la trayectoria no
      dependa de la velocidad del reloj -> mismas operaciones bit a bit en cualquier máquina).
   3. Throughput de campaña (escalado débil): H cadenas ejecutando a la vez exactamente las
      mismas M iteraciones (mide contención de caché L3/RAM y ganancia real de SMT).
@@ -13,11 +14,11 @@ Uso:
   # En el portátil (desde optimize/ o cvrp-lab/):
   python bench_maquina.py --repo ../cvrp-lab --etiqueta laptop --hilos 1 8 16 --salida bench_laptop.json
 
-  # En el cloud (dentro de cvrp-lab/):
-  python experiments/bench_maquina.py --etiqueta cloud --hilos 1 8 --salida bench_cloud.json
+  # En el cloud (dentro de cvrp-lab/; Helsinki: Ryzen 5 3600, 6C/12T, cuota 12 CPU y 32 GiB):
+  python experiments/bench_maquina.py --etiqueta helsinki --hilos 1 4 6 12 --salida bench_helsinki.json
 
-  # Comparar los dos JSON lado a lado (1h cloud, 1h laptop, 8h cloud, 8h laptop, 16h laptop):
-  python bench_maquina.py --comparar bench_laptop.json bench_cloud.json
+  # Comparar los JSON lado a lado (portátil, Madrid y Helsinki):
+  python bench_maquina.py --comparar bench_laptop.json bench_cloud.json bench_helsinki.json
 """
 import argparse
 import datetime
@@ -38,6 +39,7 @@ CASOS_RACER = [
 
 CASOS_ILS_FUERTE = [
     # (instancia, constructor, N_iter_totales)
+    # N no necesita ser divisible por H: el resto se reparte entre las primeras cadenas.
     ("X-n502-k39", "RACER", 3200),         # L ≈ 13 (rutas medias)
     ("X-n1001-k43", "RACER", 640),         # L ≈ 23 (n = 1000)
     ("XL-n1094-k157", "RACERg50", 960),    # L ≈ 7  (rutas cortas)
@@ -61,8 +63,16 @@ def _detectar_repo(repo_arg):
 
 
 def _info_hardware():
+    def _leer(path):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                return fh.read().strip()
+        except Exception:
+            return ""
+
     info = dict(
         sistema=platform.platform(),
+        hostname=platform.node() or None,
         python=platform.python_version(),
         maquina=platform.machine(),
         procesador=platform.processor() or None,
@@ -70,6 +80,11 @@ def _info_hardware():
         cpu_fisicos=None,
         ram_gb=None,
         cpu_modelo=None,
+        cuota_cpu_cores=None,
+        cuota_cpu_raw=None,
+        memoria_max_bytes=None,
+        memoria_max_gib=None,
+        cpuset=None,
     )
     try:
         import psutil
@@ -94,6 +109,23 @@ def _info_hardware():
             info["cpu_modelo"] = winreg.QueryValueEx(k, "ProcessorNameString")[0].strip()
         except Exception:
             pass
+    # Límites reales del contenedor (cgroup v2): psutil/os.cpu_count leen el host.
+    cpu_max = _leer("/sys/fs/cgroup/cpu.max")
+    if cpu_max:
+        info["cuota_cpu_raw"] = cpu_max
+        partes = cpu_max.split()
+        if len(partes) >= 2 and partes[0] != "max":
+            try:
+                info["cuota_cpu_cores"] = round(float(partes[0]) / float(partes[1]), 2)
+            except (ValueError, ZeroDivisionError):
+                pass
+    mem_max = _leer("/sys/fs/cgroup/memory.max")
+    if mem_max.isdigit():
+        info["memoria_max_bytes"] = int(mem_max)
+        info["memoria_max_gib"] = round(int(mem_max) / 2**30, 2)
+    cpuset = _leer("/sys/fs/cgroup/cpuset.cpus.effective")
+    if cpuset:
+        info["cpuset"] = cpuset
     return info
 
 
@@ -141,9 +173,17 @@ def _preparar_ils(I, constructor):
 
 
 def _correr_ils_lote(prep, n_cadenas, iter_por_cadena, semillas):
-    """Ejecuta `n_cadenas` cadenas en paralelo durante exactamente `iter_por_cadena` iteraciones cada una."""
+    """Ejecuta `n_cadenas` cadenas en paralelo. `iter_por_cadena` es un entero (igual para todas) o una lista
+    con las iteraciones de cada cadena (para repartir el resto cuando N no es divisible entre H)."""
     from cvrplab.config import INF
     from cvrplab.ils import _ils_cadena
+
+    if isinstance(iter_por_cadena, (list, tuple)):
+        iters = [int(x) for x in iter_por_cadena]
+        if len(iters) != n_cadenas:
+            raise ValueError(f"{n_cadenas} cadenas pero {len(iters)} cupos de iteraciones")
+    else:
+        iters = [int(iter_por_cadena)] * n_cadenas
 
     cadenas = [_clonar_cadena(prep["base"]) for _ in range(n_cadenas)]
 
@@ -154,7 +194,7 @@ def _correr_ils_lote(prep, n_cadenas, iter_por_cadena, semillas):
             c.counts, c.mejor_rt, c.mejor_ln, c.mejor_alive, prep["D"], prep["dem_f"], prep["Q"],
             prep["nn_r"], prep["nn_r"], prep["k_rec"], prep["use_nn"], prep["nn_v"], prep["kv"],
             c.coste, c.mejor_coste, prep["T_const"], prep["T_const"], 0.0, 1.0, INF,
-            int(iter_por_cadena), 10.0, 10.0, 0.01, True, int(semillas[k]), int(prep["max_r"]),
+            int(iters[k]), 10.0, 10.0, 0.01, True, int(semillas[k]), int(prep["max_r"]),
             False, prep["ordv"], 12, -1.0, 0,
         )
 
@@ -183,8 +223,10 @@ def ejecutar(etiqueta, hilos_lista, reps, repo_dir, salida):
     max_numba = numba.config.NUMBA_NUM_THREADS
     hw = _info_hardware()
 
-    print(f"=== Benchmark [{etiqueta}] | CPU: {hw['cpu_modelo'] or hw['procesador']} "
+    print(f"=== Benchmark [{etiqueta}] | host: {hw.get('hostname')} | "
+          f"CPU: {hw['cpu_modelo'] or hw['procesador']} "
           f"({hw['cpu_fisicos']} físicos / {hw['cpu_logicos']} lógicos) | "
+          f"cuota: {hw.get('cuota_cpu_cores')} CPU / {hw.get('memoria_max_gib')} GiB | "
           f"Numba max={max_numba} | hilos={hilos_lista} | reps={reps}", flush=True)
 
     # Precalentamiento fuera de medida (RACER exhaustivo, RACERg50, VND e _ils_cadena)
@@ -233,26 +275,29 @@ def ejecutar(etiqueta, hilos_lista, reps, repo_dir, salida):
         prep = _preparar_ils(I, cons)
         preps_cache[(inst_nm, cons)] = prep
         for h in hilos_lista:
-            if n_tot % h != 0:
-                raise ValueError(f"{inst_nm}: N={n_tot} no es divisible por {h}")
-            ipc = n_tot // h
+            base_h, resto = divmod(n_tot, h)
+            iters_h = [base_h + (1 if k < resto else 0) for k in range(h)]
+            ipc = base_h if resto == 0 else round(n_tot / h, 2)
             sems = [1000 + k for k in range(h)]
             ts = []
             coste_chk = None
             acept_chk = None
             for _ in range(reps):
-                el, it_tot, mc, ac = _correr_ils_lote(prep, h, ipc, sems)
+                el, it_tot, mc, ac = _correr_ils_lote(prep, h, iters_h, sems)
                 assert it_tot == n_tot, f"esperadas {n_tot}, hechas {it_tot}"
                 ts.append(el)
                 coste_chk, acept_chk = mc, ac
             med = float(np.median(ts))
             it_s = n_tot / med
             fila = dict(instancia=inst_nm, n=len(I["demand"]) - 1, constructor=cons, hilos=int(h),
-                        iter_totales=int(n_tot), iter_por_hilo=int(ipc), tiempo_med_s=round(med, 4),
-                        tiempos_s=[round(x, 4) for x in ts], it_s_total=round(it_s, 1),
-                        coste_check=round(coste_chk, 2), acept_check=acept_chk)
+                        iter_totales=int(n_tot), iter_por_hilo=ipc,
+                        iter_por_hilo_min=min(iters_h), iter_por_hilo_max=max(iters_h),
+                        tiempo_med_s=round(med, 4), tiempos_s=[round(x, 4) for x in ts],
+                        it_s_total=round(it_s, 1), coste_check=round(coste_chk, 2),
+                        acept_check=acept_chk)
             res_ils.append(fila)
-            print(f"  {inst_nm:<14} N={n_tot:>4} ({h:>2}×{ipc:<4}) | mediana {med:7.3f} s | "
+            reparto = f"{ipc}" if resto == 0 else f"{min(iters_h)}-{max(iters_h)}"
+            print(f"  {inst_nm:<14} N={n_tot:>4} ({h:>2}×{reparto:<7}) | mediana {med:7.3f} s | "
                   f"{it_s:8.1f} it/s | check={coste_chk:.0f}/{acept_chk}", flush=True)
 
     # ---------------- 3. Escalado débil / throughput de campaña (M iteraciones idénticas por hilo)
@@ -309,7 +354,9 @@ def comparar(rutas):
         hw = d["hardware"]
         print(f"  {d['etiqueta']}: {hw.get('cpu_modelo') or hw.get('procesador')} | "
               f"{hw.get('cpu_fisicos')} físicos / {hw.get('cpu_logicos')} lógicos | "
-              f"RAM {hw.get('ram_gb')} GB | {hw.get('sistema')} | commit {d['entorno'].get('git_commit')}")
+              f"RAM host {hw.get('ram_gb')} GB | cuota {hw.get('cuota_cpu_cores')} CPU / "
+              f"{hw.get('memoria_max_gib')} GiB | host {hw.get('hostname')} | "
+              f"{hw.get('sistema')} | commit {d['entorno'].get('git_commit')}")
 
     def _tabla(titulo, clave, clave_fila, val="tiempo_med_s", sufijo="s"):
         print(f"\n=== {titulo} ({sufijo}) ===")
@@ -358,7 +405,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--repo", default=None, help="ruta a la raíz de cvrp-lab")
     ap.add_argument("--etiqueta", default=platform.node() or "maquina", help="nombre corto (p. ej. laptop, cloud)")
-    ap.add_argument("--hilos", nargs="+", type=int, default=[1, 8], help="cantidades de hilos a medir (p. ej. 1 8 16)")
+    ap.add_argument("--hilos", nargs="+", type=int, default=[1, 4, 6, 12],
+                    help="cantidades de hilos a medir (p. ej. 1 4 6 12 o 1 8 16)")
     ap.add_argument("--reps", type=int, default=3, help="repeticiones por configuración (se informa la mediana)")
     ap.add_argument("--salida", default=None, help="fichero JSON de salida")
     ap.add_argument("--comparar", nargs="+", metavar="JSON", help="comparar 2 o más JSON ya generados")

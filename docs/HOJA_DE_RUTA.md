@@ -4,7 +4,7 @@ Registro vivo: estado, pendientes con fecha y decisiones. Lo más reciente arrib
 artículo 1 (versiones, experimentos D/F, decisiones) está en
 `docs/envios/articulo1_racer/historico/HOJA_DE_RUTA_racer-cvrp.md` (privado).
 
-## Estado (17‑12‑2026)
+## Estado (18‑12‑2026)
 
 | Artículo | Estado |
 |---|---|
@@ -21,7 +21,7 @@ artículo 1 (versiones, experimentos D/F, decisiones) está en
 | 3 | `bash scripts/rivales/compilar_rivales.sh` y `python scripts/campana.py configs/R0_humo.json` en WSL2 | Víctor | esta semana (~10 min) |
 | 4 | ~~Fase 0~~ hecha el 16‑12 (parche 02): plazos arreglados; calidad sin cambios (ver ANALISIS §8) | — | hecho |
 | 4b | Fijar el **banco de desarrollo** (12 instancias fuera de R1–R3, 4 clases de L) | Víctor + Claude | antes de la fase 1 |
-| 5 | **R1** (piloto 20 X, 7 métodos, 5 semillas, 0,6·n s) con el código del parche 02: línea base honesta | máquina de Víctor | esta noche o la siguiente (~8 h con 6 en paralelo) |
+| 5 | **R1** (piloto 20 X, 6 métodos sin PyVRP-HGS, 5 semillas, 0,6·n s) con el código del parche 02: línea base honesta en el nodo 6 | máquina de Víctor | esta noche o la siguiente (~6,8 h con 6 en paralelo) |
 | 5b | **Fase 1: motor de búsqueda local v2** (granular por nodo, O(1), nodos activos, datos de segmento) | Claude Code | enero (2–3 semanas) |
 | 6 | Leer AILS-II y FILO2 completos (presupuestos, máquinas, cómo informan) | Víctor + Claude | enero |
 | 7 | Importar las 100 XL de CVRPLIB (`scripts/instancias.py --importar`) y `--comprobar` | Víctor | enero |
@@ -30,6 +30,20 @@ artículo 1 (versiones, experimentos D/F, decisiones) está en
 | 10 | Artículo 1: experimento opcional de Paessens como arranque en XL (pregunta probable de revisor, ~2 h) | — | si hay hueco antes de la revisión |
 
 ## Decisiones
+
+**18‑12‑2026 · R1 sin PyVRP-HGS y benchmark de 1/4/6/12 hilos**
+- PyVRP-HGS (0.12.2) deja de incluirse en las campañas **R1 en adelante** (antiguo y redundante). **No se borra**:
+  método, puente y versión siguen intactos y R0_humo lo conserva. `R1_X_piloto` y `R2_X_completo` pasan a 6
+  métodos; R1 queda en **600 trabajos**, ~39,4 h de CPU (~6,8 h de pared con 6 en paralelo); R2 en ~206 h de CPU
+  (~35 h con 6 en paralelo). R3 y R4 ya lo excluían.
+- El parcial de R1 del nodo 5 (460/700 trabajos, 7 métodos) se conserva archivado en
+  `results/R1_X_piloto_nodo5_parcial/`; la R1 nueva del nodo 6 se lanzará limpia, sin mezclar máquinas.
+- `experiments/bench_maquina.py`: reparte el resto de N iteraciones entre las primeras cadenas cuando N no es
+  divisible entre H, usa `--hilos` por defecto 1,4,6,12 y guarda hostname, cuota CPU (`cpu.max`), `memory.max` y
+  cpuset en `hardware`. Medida en Helsinki en `results/bench_maquinas_2026-12-18/bench_helsinki.json`; comparativa
+  con portátil y Madrid en `../../docs/CVRP_benchmarks.md`.
+- Ficha de hardware comparada **MAD (nodo 5)** vs **Helsinki (nodo 6)** en
+  `../../docs/PROTOCOLO_LABORATORIO_HPC.md`, con los valores medidos (mandan sobre el prompt del contenedor).
 
 **18‑12‑2026 · Migración al nodo 6 (Helsinki) y afinidad flexible**
 - El contenedor 207 pasó del nodo 5 (Ryzen 9 9955HX, cuota 8 CPU, 16 000 MiB) al nodo 6 (Ryzen 5 3600, 6 núcleos

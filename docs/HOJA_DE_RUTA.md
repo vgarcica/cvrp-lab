@@ -31,6 +31,20 @@ artículo 1 (versiones, experimentos D/F, decisiones) está en
 
 ## Decisiones
 
+**18‑12‑2026 · Migración al nodo 6 (Helsinki) y afinidad flexible**
+- El contenedor 207 pasó del nodo 5 (Ryzen 9 9955HX, cuota 8 CPU, 16 000 MiB) al nodo 6 (Ryzen 5 3600, 6 núcleos
+  físicos / 12 hilos, cuota 12 CPU, 32 000 MiB, host `b7e25508b2be`) el 18‑12 a las 04:49 UTC; R1 quedó
+  interrumpida con **460/700** trabajos hechos (240 pendientes).
+- Semáforo en el nodo 6 con `--cpus auto`: 6 trabajadores → NO_ESTABLE (0/5 y 2/5 limpias); 5 → NO_ESTABLE (2/5);
+  4 → ESTABLE (4/5, CV mediano 4,74 %, paralelo 3,83/4). Informes
+  `../bench/results/preflight_cpu_20261218T061948Z.json`, `062103Z`, `062133Z` y `062219Z`.
+- `bench/estabilidad_cpu.py` admite `--cpus` (lista/rango/auto) y calibra en la CPU elegida; `campana.py` admite
+  `--nucleos` y `_nucleos("auto")` ya no supone pares: usa `thread_siblings_list`; `banco.entorno()` guarda
+  `afinidad_cpu`; configs R0/R1 pasan a `paralelo: 6`, `nucleos: [0..5]`.
+- R1 no se reanuda sin decisión: los 460 trabajos previos son del nodo 5 y los 240 pendientes irían en el nodo 6;
+  no mezclar máquinas en una misma tabla sin declararlo. Opciones: reiniciar R1 en el nodo 6 (4–6 trabajadores) o
+  reanudar documentando la migración.
+
 **17‑12‑2026 · Comparativa portátil vs cloud y R1 preparada**
 - `bench_cloud.json` y `bench_laptop.json` guardados en `results/bench_maquinas_2026-12-17/`; comparativa en
   `../../docs/CVRP_benchmarks.md` (máquinas, constructor RACER, escalado del ILS, throughput de campaña).

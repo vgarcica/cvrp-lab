@@ -12,23 +12,26 @@ la fecha y el motivo en `docs/HOJA_DE_RUTA.md` (decisiones).
 - Durante una campaña: equipo enchufado, plan de energía de alto rendimiento, sin suspensión, **sin usar el
   ordenador** y **sin tocar el código** (cambia lo que se mide e invalida la caché de numba).
 - WSL2: dar memoria suficiente en `%UserProfile%\.wslconfig` (`memory=`), p. ej. el 75 % de la RAM.
-- **Contenedor MAXSIM (medido el 17‑12‑2026)**: una CPU AMD Ryzen 9 9955HX (16 núcleos físicos, 32 hilos) con
-  cuota cgroup de **8 CPU** y **8 GiB de RAM**. En este contenedor no se usa el valor por defecto del planificador
-  (`núcleos físicos − 2` = 14 excede la cuota): `paralelo: 8`, `nucleos: [0..7]`, un trabajo por núcleo físico.
+- **Contenedor MAXSIM (medido el 18‑12‑2026, nodo 6)**: una CPU AMD Ryzen 5 3600 (6 núcleos físicos, 12 hilos
+  lógicos) con cuota cgroup de **12 CPU** y **32 000 MiB de RAM**. La comparación de un hilo usa como máximo
+  **6 trabajadores** (uno por núcleo físico, nunca hermanos SMT); en este host compartido el semáforo pasó
+  ESTABLE con 4 trabajadores y rechazó 5–6 por dispersión. Configs: `paralelo: 6`, `nucleos: [0..5]` (o `auto`).
   Detalles, evidencia de estabilidad y ficha de máquina para el artículo en
-  `../../docs/PROTOCOLO_LABORATORIO_HPC.md` (protocolo del laboratorio, transversal del contenedor).
+  `../../docs/PROTOCOLO_LABORATORIO_HPC.md` (protocolo del laboratorio, transversal del contenedor). La máquina
+  antigua (nodo 5, Ryzen 9 9955HX, cuota 8 CPU) se usó hasta el 18‑12‑2026 04:49 UTC y queda documentada allí.
 
 ## 2. Un hilo por ejecución, varias a la vez
 - La literatura (HGS-CVRP, FILO, FILO2, AILS-II, Queiroga et al. 2026) compara **ejecuciones de un hilo**. Es la
   comparación principal: nuestro método con 1 hilo numba; cada rival, 1 proceso.
-- `paralelo` ejecuciones simultáneas, cada una fijada a un **núcleo físico distinto** (`taskset`; en «auto», los
-  núcleos lógicos pares si hay SMT). Por defecto, núcleos físicos − 2. Las variables `OMP/MKL/OPENBLAS_NUM_THREADS`
+- `paralelo` ejecuciones simultáneas, cada una fijada a un **núcleo físico distinto** (`taskset`; en «auto», un
+  representante por grupo de `thread_siblings_list`, nunca asumir pares). Por defecto, núcleos físicos − 2. Las variables `OMP/MKL/OPENBLAS_NUM_THREADS`
   van a 1; la JVM de AILS-II usa `-XX:+UseSerialGC -XX:ActiveProcessorCount=1`.
 - Todas las ejecuciones simultáneas comparten caché L3 y memoria: el orden de los trabajos intercala métodos
   (semilla por fuera; instancias de mayor a menor; métodos alternos) para que esa carga se reparta por igual.
-- **Comparación secundaria (opcional)**: nuestro método con 16 hilos frente a la mejor de 16 ejecuciones de cada
-  rival, a igual tiempo de pared (lo que se hizo con PyVRP en el artículo 1). En un contenedor de 8 CPU se hace con
-  **8 hilos frente a la mejor de 8** y se declara así. Va aparte y no sustituye a la principal.
+- **Comparación secundaria (opcional)**: nuestro método con N hilos frente a la mejor de N ejecuciones de cada
+  rival, a igual tiempo de pared (lo que se hizo con PyVRP en el artículo 1). En este contenedor (6 núcleos
+  físicos, 12 hilos lógicos, cuota 12 CPU) se declara el N usado (12 hilos lógicos o 6 físicos). Va aparte y no
+  sustituye a la principal.
 
 ## 3. Presupuesto de tiempo
 - Mismo límite T para todos. Cada rival lo recibe con su propio criterio de parada (detalles en

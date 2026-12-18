@@ -202,21 +202,37 @@ def ejecutar_trabajo(t, c, data_dir, carpeta):
 
 
 # ----------------------------------------------------------------------------- planificador
-def lanzar(ruta_config, salida, data_dir, paralelo=None, solo=None, verbose=True):
-    """Ejecuta los trabajos pendientes de la campaña. `solo`: filtro (subcadena) sobre el id."""
+def lanzar(ruta_config, salida, data_dir, paralelo=None, solo=None, verbose=True, nucleos=None):
+    """Ejecuta los trabajos pendientes de la campaña. `solo`: filtro (subcadena) sobre el id.
+    `nucleos` (lista/rango o "auto") sustituye al del JSON y se valida antes de escribir config.json."""
     c = leer_config(ruta_config, data_dir)
     if paralelo:
         c["paralelo"] = int(paralelo)
+    if nucleos is not None:
+        c["nucleos"] = "auto" if str(nucleos).strip().lower() == "auto" else parse_cpu_list(nucleos)
+    p = int(c["paralelo"])
+    nucleos = _nucleos(c["nucleos"], p)          # valida afinidad y hermanos SMT antes de nada
     dir_c = os.path.join(salida, c["nombre"])
     carpeta = os.path.join(dir_c, "trabajos")
     os.makedirs(carpeta, exist_ok=True)
-    with open(os.path.join(dir_c, "config.json"), "w", encoding="utf-8") as fh:
+    cfg_path = os.path.join(dir_c, "config.json")
+    if os.path.exists(cfg_path):
+        try:
+            previo = json.load(open(cfg_path, encoding="utf-8"))
+        except Exception:
+            previo = None
+        if isinstance(previo, dict) and (previo.get("nucleos") != c.get("nucleos")
+                                         or int(previo.get("paralelo") or 0) != p):
+            backup = os.path.join(dir_c, "config_anterior_%s.json" % time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()))
+            if not os.path.exists(backup):
+                shutil.copy2(cfg_path, backup)
+                if verbose:
+                    print(f"  config.json anterior conservado en {os.path.basename(backup)}", flush=True)
+    with open(cfg_path, "w", encoding="utf-8") as fh:
         json.dump(c, fh, ensure_ascii=False, indent=1)
     ts = [t for t in trabajos(c, data_dir) if not os.path.exists(os.path.join(carpeta, id_trabajo(t) + ".json"))]
     if solo:
         ts = [t for t in ts if solo in id_trabajo(t)]
-    p = int(c["paralelo"])
-    nucleos = _nucleos(c["nucleos"], p)
     if ts:
         _precalentar_en_proceso(ruta_config, c, salida, data_dir, verbose)
     e = estimar(c, data_dir)
@@ -330,18 +346,56 @@ def _precalentar_en_proceso(ruta_config, c, salida, data_dir, verbose):
         print(f"  precalentamiento: {time.time() - t0:.0f} s", flush=True)
 
 
+def parse_cpu_list(txt):
+    """'0,2' o '0-2' (o una lista) -> [0, 2] / [0, 1, 2], ordenado y sin repetir."""
+    if isinstance(txt, (list, tuple, set)):
+        out = {int(x) for x in txt}
+    else:
+        out = set()
+        for parte in str(txt).replace("\n", "").split(","):
+            parte = parte.strip()
+            if not parte:
+                continue
+            if "-" in parte:
+                a, b = (int(x) for x in parte.split("-", 1))
+                if b < a:
+                    raise ValueError(f"rango de CPUs inválido: {parte!r}")
+                out.update(range(a, b + 1))
+            else:
+                out.add(int(parte))
+    if not out or any(c < 0 for c in out):
+        raise ValueError(f"lista de CPUs inválida: {txt!r}")
+    return sorted(out)
+
+
+_parse_lista_cpu = parse_cpu_list
+
+
+def _cpus_permitidas():
+    try:
+        return sorted(os.sched_getaffinity(0))
+    except Exception:
+        return list(range(os.cpu_count() or 1))
+
+
 def _nucleos(nucleos, p):
     if nucleos is None or not shutil.which("taskset") or platform.system() != "Linux":
         return [None] * p
+    permitidas = _cpus_permitidas()
     if nucleos == "auto":
-        # un trabajo por núcleo físico: núcleos lógicos pares (0, 2, 4, ...) si hay SMT; se dejan libres los últimos
-        log = os.cpu_count() or 1
-        smt = log > nucleos_fisicos()
-        disp = list(range(0, log, 2)) if smt else list(range(log))
+        # un trabajo por núcleo físico: un representante de cada grupo de hermanos SMT (sysfs), no asumir pares
+        grupos = {}
+        for c in permitidas:
+            clave = tuple(sorted(_hermanos(c) & set(permitidas))) or (c,)
+            grupos.setdefault(clave, c)
+        disp = sorted(grupos.values())
         if p > len(disp):
             raise ValueError(f"paralelo={p} > núcleos físicos disponibles ({len(disp)})")
         return disp[:p]
-    nucleos = list(nucleos)
+    nucleos = parse_cpu_list(nucleos)
+    fuera = [c for c in nucleos if c not in permitidas]
+    if fuera:
+        raise ValueError(f"CPUs fuera de la afinidad permitida ({permitidas}): {fuera}")
     if len(nucleos) < p:
         raise ValueError(f"paralelo={p} pero sólo {len(nucleos)} núcleos en 'nucleos'")
     nucleos = nucleos[:p]
@@ -352,27 +406,12 @@ def _nucleos(nucleos, p):
     return nucleos
 
 
-def _parse_lista_cpu(txt):
-    """'0,16' o '0-1' -> {0, 16} / {0, 1}."""
-    out = set()
-    for parte in txt.replace("\n", "").split(","):
-        parte = parte.strip()
-        if not parte:
-            continue
-        if "-" in parte:
-            a, b = parte.split("-", 1)
-            out.update(range(int(a), int(b) + 1))
-        else:
-            out.add(int(parte))
-    return out
-
-
 def _hermanos(cpu):
     """Hilos lógicos hermanos (SMT) de `cpu`, incluido él mismo; {cpu} si no hay SMT o no se puede leer."""
     try:
         ruta = f"/sys/devices/system/cpu/cpu{int(cpu)}/topology/thread_siblings_list"
         with open(ruta, encoding="utf-8") as fh:
-            return _parse_lista_cpu(fh.read())
+            return set(_parse_lista_cpu(fh.read()))
     except Exception:
         log = os.cpu_count() or 1
         nf = nucleos_fisicos()

@@ -65,10 +65,15 @@ def entorno():
                                 cwd=os.path.dirname(__file__), timeout=5).stdout.strip() or None
     except Exception:
         commit = None
+    try:
+        afinidad_cpu = sorted(os.sched_getaffinity(0))
+    except Exception:
+        afinidad_cpu = None
     from . import __version__
     return dict(cvrplab=__version__, git_commit=commit, python=platform.python_version(), numpy=np.__version__,
                 numba=numba.__version__, plataforma=platform.platform(),
                 procesador=platform.processor() or platform.machine(), cpu_count=os.cpu_count(),
+                afinidad_cpu=afinidad_cpu,
                 hilos_numba=numba.get_num_threads(), capa_hilos=numba.threading_layer()
                 if _hay_capa() else None, fecha=datetime.datetime.now().isoformat(timespec="seconds"),
                 rivales=_versiones_rivales(),

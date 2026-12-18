@@ -123,3 +123,19 @@ def test_nucleos_sin_hermanos():
         campana._nucleos([0, h[0]], 2)
     otro = next(k for k in range(log) if k not in campana._hermanos(0))
     assert campana._nucleos([0, otro], 2) == [0, otro]
+
+
+def test_parse_cpu_list():
+    assert campana.parse_cpu_list("0-2,4") == [0, 1, 2, 4]
+    assert campana.parse_cpu_list("3,1,3") == [1, 3]
+    with pytest.raises(ValueError):
+        campana.parse_cpu_list("4-2")
+
+
+def test_nucleos_auto_sin_hermanos():
+    p = min(2, campana.nucleos_fisicos())
+    ns = campana._nucleos("auto", p)
+    assert len(ns) == p
+    for i, a in enumerate(ns):
+        for b in ns[i + 1:]:
+            assert b not in campana._hermanos(a)

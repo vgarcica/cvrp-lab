@@ -30,6 +30,7 @@ def main():
     ap.add_argument("--salida", default=os.path.join(AQUI, "..", "results"))
     ap.add_argument("--data-dir", default=os.environ.get("CVRPLAB_DATA", os.path.join(AQUI, "..", "instances")))
     ap.add_argument("--paralelo", type=int, help="trabajos simultáneos (sustituye al del JSON)")
+    ap.add_argument("--nucleos", help="CPUs para los trabajadores: lista/rango (0,1,2,3,4,5 o 0-5) o auto")
     ap.add_argument("--estimar", action="store_true", help="sólo contar trabajos y horas")
     ap.add_argument("--agregar", action="store_true", help="sólo rehacer los CSV")
     ap.add_argument("--solo", help="filtro (subcadena) sobre el id de trabajo")
@@ -41,6 +42,8 @@ def main():
     c = campana.leer_config(a.config, data_dir)
     if a.paralelo:
         c["paralelo"] = a.paralelo
+    if a.nucleos:
+        c["nucleos"] = "auto" if a.nucleos.strip().lower() == "auto" else campana.parse_cpu_list(a.nucleos)
     if a.calentar:
         campana.precalentar(c, data_dir, json.loads(a.calentar))
         return
@@ -59,7 +62,7 @@ def main():
         df = campana.agregar(os.path.join(salida, c["nombre"]), data_dir)
         print("sin trabajos" if df is None else f"{len(df)} ejecuciones agregadas")
         return
-    errores = campana.lanzar(a.config, salida, data_dir, paralelo=a.paralelo, solo=a.solo)
+    errores = campana.lanzar(a.config, salida, data_dir, paralelo=a.paralelo, solo=a.solo, nucleos=a.nucleos)
     sys.exit(1 if errores else 0)
 
 

@@ -1,5 +1,5 @@
 {
-  "_comentario": "Ablación R0 (prueba de humo, no resultado del artículo): variantes del método propio vistas hasta el 17-12-2026, mismas 2 instancias X, 5 semillas, 10 s, 1 hilo, 8 en paralelo (cuota cgroup=8 CPU). Original = comportamiento del artículo 1 (rvnd_fijos=0); Actual = parche 02 (rvnd_fijos=2 en las VND completas, ILS con rvnd_fijos=0).",
+  "_comentario": "Ablación R0 (prueba de humo, no resultado del artículo): variantes del método propio vistas hasta el 17-12-2026, mismas 2 instancias X, 5 semillas, 10 s, 1 hilo, 6 en paralelo (6 núcleos físicos del contenedor actual, cuota 12 CPU). Original = comportamiento del artículo 1 (rvnd_fijos=0); Actual = parche 02 (rvnd_fijos=2 en las VND completas, ILS con rvnd_fijos=0).",
   "instancias": ["X-n101-k25", "X-n106-k14"],
   "metodos": [
     {"nombre": "Original (rvnd_fijos=0)", "metodo": "RACER+EP-ILS-RVNDi", "mejora": {"rvnd_fijos": 0}},
@@ -12,7 +12,7 @@
   ],
   "semillas": 5,
   "tiempo": {"tiempo_s": 10},
-  "paralelo": 8,
-  "nucleos": [0, 1, 2, 3, 4, 5, 6, 7],
+  "paralelo": 6,
+  "nucleos": [0, 1, 2, 3, 4, 5],
   "hilos": 1
 }

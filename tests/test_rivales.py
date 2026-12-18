@@ -132,6 +132,17 @@ def test_parse_cpu_list():
         campana.parse_cpu_list("4-2")
 
 
+def test_patrones_traza_notacion_cientifica():
+    m1 = rivales._PATRON_TRAZA["FILO2"].search("  1.25  1000  1.4488e+05  84  0.12")
+    assert m1 and float(m1.group(1)) == pytest.approx(144880.0)
+    m2 = rivales._PATRON_INICIAL.search("routemin: obj = 9.40622e+05 routes = 631")
+    assert m2 and float(m2.group(1)) == pytest.approx(940622.0)
+    m3 = rivales._PATRON_TRAZA["FILO"].search("  50  50000  232931.0  281  1.5")
+    assert m3 and float(m3.group(1)) == pytest.approx(232931.0)
+    m4 = rivales._PATRON_TRAZA["AILS-II"].search("solution quality: 1.39111e5")
+    assert m4 and float(m4.group(1)) == pytest.approx(139111.0)
+
+
 def test_nucleos_auto_sin_hermanos():
     p = min(2, campana.nucleos_fisicos())
     ns = campana._nucleos("auto", p)

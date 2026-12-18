@@ -44,13 +44,14 @@ EXTERNOS = {
     "AILS-II": "AILSII.jar",
 }
 # Mejor coste en cada línea de salida (None = la traza sale de otro sitio)
+_NUM = r"\d+(?:\.\d+)?(?:[eE][+-]?\d+)?"
 _PATRON_TRAZA = {
     "HGS-CVRP": None,
-    "FILO": re.compile(r"^\s*\d+\s+\d+\s+(\d+(?:\.\d+)?)\s+\d+\s"),       # %  iter  objetivo  rutas ...
-    "FILO2": re.compile(r"^\s*[\d.]+\s+\d+\s+(\d+(?:\.\d+)?)\s+\d+\s"),
-    "AILS-II": re.compile(r"solution quality:\s*([\d.]+)"),
+    "FILO": re.compile(rf"^\s*\d+\s+\d+\s+({_NUM})\s+\d+\s"),       # %  iter  objetivo  rutas ...
+    "FILO2": re.compile(rf"^\s*[\d.]+\s+\d+\s+({_NUM})\s+\d+\s"),
+    "AILS-II": re.compile(rf"solution quality:\s*({_NUM})"),
 }
-_PATRON_INICIAL = re.compile(r"obj\s*=\s*(\d+(?:\.\d+)?)")                    # FILO / FILO2 (C&W, routemin)
+_PATRON_INICIAL = re.compile(rf"obj\s*=\s*({_NUM})")                 # FILO / FILO2 (C&W, routemin)
 
 
 def ruta_binario(nombre):

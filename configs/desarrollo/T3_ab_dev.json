@@ -1,0 +1,36 @@
+{
+  "_comentario": "Fase 1 (T3): comparación A/B intercalada del motor v2 (granular por nodo O(1) + nodos activos + deshacer O(tocados)) frente a v1 en el banco de desarrollo fijo B_dev (12 instancias reales × 3 semillas × 60 s = 108 trabajos; ~9 min pared en NYC con 12 núcleos).",
+  "instancias": [
+    "X-n247-k50",
+    "X-n670-k130",
+    "XL-n2354-k631",
+    "X-n251-k28",
+    "X-n627-k43",
+    "XL-n2494-k194",
+    "X-n331-k15",
+    "X-n895-k37",
+    "XL-n2587-k66",
+    "XL-n2307-k34",
+    "XL-n3804-k29",
+    "XL-n4436-k48"
+  ],
+  "metodos": [
+    "RACERg50+EP-ILS-RVNDi",
+    "RACERg50+ILS2",
+    {
+      "nombre": "RACERg50+EP-ILS2_L8",
+      "metodo": "RACERg50+EP-ILS2",
+      "mejora": {
+        "ep_max_L": 8.0,
+        "ep_fraccion_ils": 0.2
+      }
+    }
+  ],
+  "semillas": 3,
+  "tiempo": {
+    "tiempo_s": 60
+  },
+  "hilos": 1,
+  "paralelo": 12,
+  "nucleos": "auto"
+}

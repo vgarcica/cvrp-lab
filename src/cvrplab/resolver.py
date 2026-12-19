@@ -26,10 +26,11 @@ from . import config as cfg
 from .constructores import analizar, construir, es_aleatorio
 from .ep import rre_ep_vnd
 from .instances import check_solution, routes_cost
+from .motor2 import ils_v2, ls_v2
 from .vnd import vnd_fast
 
 MEJORAS = ("VND", "RVND", "EP-VND", "EP-VNDi", "EP-RVNDi", "EP2-VND", "EP2-VNDi", "EP2-RVNDi",
-           "EP-ILS-VNDi", "EP-ILS-RVNDi", "ILS-VNDi", "ILS-RVNDi", "PyVRP-ILS")
+           "EP-ILS-VNDi", "EP-ILS-RVNDi", "ILS-VNDi", "ILS-RVNDi", "LS2", "ILS2", "EP-ILS2", "PyVRP-ILS")
 RIVALES = {"PyVRP-ILS": None, "PyVRP-HGS": "0.12.2",          # nombre -> versión (None = instalada)
            "HGS-CVRP": "externo", "FILO": "externo", "FILO2": "externo", "AILS-II": "externo"}
 
@@ -77,7 +78,7 @@ def es_determinista(nombre):
         return False
     if es_aleatorio(a["constructor"]):
         return False
-    return a["mejora"] in (None, "VND")
+    return a["mejora"] in (None, "VND", "LS2")
 
 
 def necesita_tiempo(nombre):
@@ -140,6 +141,70 @@ def resolver(nombre, I, rep=0, tiempo=None, objetivo="coste", rcw=None, mejora=N
             out.append((float(c2), s2))
         res = dict(min_coste=min(out, key=lambda t: (t[0], len(t[1]))),
                    min_rutas=min(out, key=lambda t: (len(t[1]), t[0])))
+    elif mej == "LS2":
+        k_ls = int(p["ils_kw"].get("k_ls", 20 if a["gran"] else 40))
+        usar_2seg = bool(p["ils_kw"].get("usar_2seg", True))
+        plazo = None if tiempo is None else t0 + float(tiempo)
+        out = []
+        for s in {tuple(map(tuple, x)) for x in C["soluciones"]}:
+            s2, c2, _ = ls_v2([list(r) for r in s], D, dem, Q, k_ls=k_ls, usar_2seg=usar_2seg, plazo=plazo)
+            out.append((float(c2), s2))
+        res = dict(min_coste=min(out, key=lambda t: (t[0], len(t[1]))),
+                   min_rutas=min(out, key=lambda t: (len(t[1]), t[0])))
+    elif mej == "ILS2":
+        resto = max(0.05, float(tiempo) - tc)
+        kw2 = dict(p["ils_kw"])
+        if a["gran"] and "k_ls" not in kw2:
+            kw2["k_ls"] = 20
+        tr2 = []
+        s2, c2, inf2 = ils_v2(C["soluciones"], D, dem, Q, resto, semilla=int(rep),
+                              lexico_rutas=(objetivo == "rutas"), traza=tr2, t_ref=t0, **kw2)
+        res = dict(min_coste=(float(c2), s2), min_rutas=(float(c2), s2))
+        for x in tr2:
+            traza.append(dict(t=x["t"], coste=x["coste"], rutas=x["rutas"],
+                              coste_min_rutas=x["coste"], min_rutas=x["rutas"]))
+        info.update(ils=inf2, tiempos={"constructor": tc, "ils": inf2["tiempo"]})
+    elif mej == "EP-ILS2":
+        resto = max(0.05, float(tiempo) - tc)
+        kw2 = dict(p["ils_kw"])
+        if a["gran"] and "k_ls" not in kw2:
+            kw2["k_ls"] = 20
+        ep_max_L = p["ep_max_L"]
+        lb = max(1, int(np.ceil(np.asarray(dem)[1:].sum() / float(Q))))
+        L_est = (len(dem) - 1) / lb
+        usar_ep = (ep_max_L is None or L_est <= float(ep_max_L)) and min(len(x) for x in C["soluciones"]) > lb
+        iniciales_ils = list(C["soluciones"])
+        mejor_ep_rutas = (cr, sr)
+        t_ep_usado = 0.0
+        if usar_ep:
+            t_ep_lim = resto * float(p["ep_fraccion_ils"])
+            t_ep0 = time.perf_counter()
+            s_ep, c_ep, i_ep = rre_ep_vnd(
+                D, dem, Q, inicial=C["soluciones"], semillas=semillas_por_ronda(p["semillas_ronda"]),
+                semilla_base=int(rep), tiempo=t_ep_lim, max_semillas=max_semillas, objetivo=objetivo,
+                margen_tercera=p["margen_tercera"], granular_k=gk, rvnd_fijos=p["rvnd_fijos"],
+                vnd_inc=True, vnd_modo="rvnd", fase2="enfocada", ronda0=True, nivel_fijo=False,
+            )
+            t_ep_usado = time.perf_counter() - t_ep0
+            cb_ep, sb_ep = tuple(i_ep["best_cost_solution"])
+            mejor_ep_rutas = (float(c_ep), s_ep)
+            # Pasar al ILS2 tanto la mejor en coste como la compactada en rutas (si difieren)
+            iniciales_ils = [sb_ep] if len(sb_ep) == len(s_ep) else [s_ep, sb_ep]
+            for x in i_ep.get("traza", []):
+                traza.append(dict(t=tc + x["t"], coste=x["coste"], rutas=x["rutas"],
+                                  coste_min_rutas=x["coste_min_rutas"], min_rutas=x["min_rutas"]))
+        resto_ils = max(0.05, float(tiempo) - (time.perf_counter() - t0))
+        tr2 = []
+        s2, c2, inf2 = ils_v2(iniciales_ils, D, dem, Q, resto_ils, semilla=int(rep),
+                              lexico_rutas=(objetivo == "rutas"), traza=tr2, t_ref=t0, **kw2)
+        cands = [(float(c2), s2), mejor_ep_rutas]
+        res = dict(min_coste=min(cands, key=lambda t: (t[0], len(t[1]))),
+                   min_rutas=min(cands, key=lambda t: (len(t[1]), t[0])))
+        for x in tr2:
+            traza.append(dict(t=x["t"], coste=x["coste"], rutas=x["rutas"],
+                              coste_min_rutas=min(x["coste"], mejor_ep_rutas[0]),
+                              min_rutas=min(x["rutas"], len(mejor_ep_rutas[1]))))
+        info.update(ils=inf2, tiempos={"constructor": tc, "ep": t_ep_usado, "ils": inf2["tiempo"]})
     elif mej == "PyVRP-ILS":
         from .pyvrp_puente import correr
         r = correr(I, rep, max(0.05, tiempo - tc), None, p["procesos_pyvrp"], inicial=sc, t_offset=tc)

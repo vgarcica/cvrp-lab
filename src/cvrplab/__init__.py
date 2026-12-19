@@ -25,6 +25,7 @@ from .vndi import rre_vndi
 from .methods import rre_lazy_vnd, rre_portafolio, vnd
 from .ep import rre_ep_vnd, ep_reducir_rutas, lista_semillas, SECUENCIAS_EP
 from .ils import ils
+from .motor2 import ils_v2, ls_v2
 from .constructores import construir, analizar as analizar_constructor, RCW_DEFECTO
 from .resolver import resolver, analizar_metodo, normalizar, MEJORAS, MEJORA_DEFECTO
 
@@ -39,5 +40,6 @@ __all__ = ["config", "configurar", "get_instance", "read_vrp", "read_sol", "rout
            "regret2_insertion", "reduce_routes", "reduce_routes_lazy", "reduce_routes_rregret", "racer", "rac",
            "racer_vnd", "racer_ep_vnd", "vnd_fast", "OP_NAMES", "VND_MODES", "rre_vndi", "rre_lazy_vnd",
            "rre_portafolio", "vnd", "rre_ep_vnd", "ep_reducir_rutas", "lista_semillas", "SECUENCIAS_EP", "ils",
+           "ils_v2", "ls_v2",
            "construir", "analizar_constructor", "RCW_DEFECTO", "resolver", "analizar_metodo", "normalizar",
            "MEJORAS", "MEJORA_DEFECTO", "__version__"]
